@@ -8,10 +8,10 @@ interface ButtonProps {
 export function Button({ onClick, children }: ButtonProps) {
   return (
     <button
-      className="text-white bg-[#CEAE82] w-100 h-15 rounded-2xl"
+      className="text-white bg-[#CEAE82] w-full max-w-100 h-15 rounded-2xl"
       onClick={onClick}
     >
       {children}
     </button>
   );
-}
+} 
