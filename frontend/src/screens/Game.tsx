@@ -5,9 +5,7 @@ import { Button } from "../components/Button";
 
 export function Game() {
   const [chess] = useState(() => new Chess());
-  const [board, setBoard] = useState(chess.board());
-
-  // Resets the board. Put your own game start code here.
+  const [board, setBoard] = useState(chess.board())
   const handlePlay = () => {
     chess.reset();
     setBoard(chess.board());
