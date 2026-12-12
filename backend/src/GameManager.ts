@@ -11,20 +11,30 @@
             this.addHandler(socket);
         }
 
-        removeUser(socket: WebSocket) {
-            this.users = this.users.filter(user => user !== socket);
-            this.games = this.games.filter(g => g.player1 !== socket && g.player2 !== socket);
-            if (this.pendingUser === socket) {
-                this.pendingUser = null;
-            }
-        }
+       removeUser(socket: WebSocket) {
+    this.users = this.users.filter(user => user !== socket);
+    if (this.pendingUser === socket) {
+        this.pendingUser = null;
+    }
 
+    const game = this.games.find(g => g.player1 === socket || g.player2 === socket);
+    if (game && !game.isOver()) {
+        const isWhite = game.player1 === socket;
+        const opponent = isWhite ? game.player2 : game.player1;
+        opponent.send(JSON.stringify({
+            type: "game-over",
+            payload: { winner: isWhite ? "black" : "white" }
+        }));
+    }
+    this.games = this.games.filter(g => g !== game);
+}
         private addHandler(socket: WebSocket) {
             socket.on("message", (data) => {
                 const message = JSON.parse(data.toString());
                 console.log("received:", message);
 
                 if (message.type === "init-game") {
+                    this.games = this.games.filter(g => g.player1 !== socket && g.player2 !== socket);
                     if (this.pendingUser && this.pendingUser !== socket) {
                         this.games.push(new Game(this.pendingUser, socket));
                         this.pendingUser = null;
@@ -41,8 +51,11 @@
                         console.log("No game for this tab");
                         return;
                     }
+
                     game.MakeMove(socket, message.payload);
                 }
+                
+                
             });
         }
     }
