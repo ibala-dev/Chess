@@ -9,17 +9,17 @@ export const MOVE = "move";
 export const GAME_OVER = "game-over";
 
 export function Game() {
+  
   const socket = useSocket();
   const chessRef = useRef(new Chess());
   const [board, setBoard] = useState(chessRef.current.board());
-  const [color, setColor] = useState("");
-  const [last, setLast] = useState("nothing yet");
-
+  const [isClicked, setIsClicked] = useState(false);
+const [color, setColor] = useState("");
+const [winner, setWinner] = useState<string | null>(null);
   useEffect(() => {
     if (!socket) return;
 
     socket.onmessage = (event) => {
-      setLast(event.data);
       const message = JSON.parse(event.data);
       const type = message.type.toLowerCase().replace("_", "-");
       const data = message.payload ?? message.payLoad;
@@ -28,34 +28,53 @@ export function Game() {
         chessRef.current = new Chess();
         setBoard(chessRef.current.board());
         setColor(data.color);
+        setWinner(null);
+        setIsClicked(false);
       }
       if (type === MOVE) {
         chessRef.current.move(data);
         setBoard(chessRef.current.board());
       }
+       if (type === GAME_OVER) {
+      setWinner(data.winner);
+  }
     };
 
     return () => {
       socket.onmessage = null;
     };
   }, [socket]);
+const handlePlay = () => {
+  if (isClicked || !socket || socket.readyState !== WebSocket.OPEN) return;
 
+  socket.send(JSON.stringify({ type: INIT_GAME }));
+  setIsClicked(true);
+};
   if (!socket) return <div>Connecting</div>;
 
   return (
-    <div className="justify-center flex mr-25">
-      <div className="pt-8 max-w-5xl w-full">
-        <div className="grid grid-cols-6 gap-4 w-full">
-          <div className="col-span-4 w-full">
+    <div className="flex justify-center px-2 lg:px-6">
+      <div className="pt-4 lg:pt-8 max-w-5xl w-full">
+        <div className="grid grid-cols-1 lg:grid-cols-6 gap-4 w-full">
+          <div className="lg:col-span-4 w-full"><div className="col-span-4 w-full">
+
+  {winner && (
+  <div className="mb-3 rounded-2xl bg-[#CEAE82] p-4 text-center text-2xl text-white">
+    {winner === "draw"
+      ? "Game over: Draw"
+      : `Game over: ${winner} wins ${winner === color ? "🎉" : ""}`}
+  </div>
+)}
+</div>
             <ChessBoard board={board} socket={socket} myColor={color.charAt(0)} />
           </div>
-          <div className="col-span-2 w-full m-auto pl-20 text-white">
+          <div className="lg:col-span-2 w-full flex flex-col items-center justify-center lg:pl-8 text-white">
             {color ? (
               <div className="text-2xl">You are {color}</div>
             ) : (
-              <Button onClick={() => socket.send(JSON.stringify({ type: INIT_GAME }))}>
-                Play
-              </Button>
+              <Button onClick={handlePlay}>
+    {isClicked ? "Waiting for opponent..." : "Play"}
+  </Button>
             )}
           </div>
         </div>
