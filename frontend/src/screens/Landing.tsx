@@ -6,7 +6,7 @@ export function Landing() {
   const navigate = useNavigate();
 
   return (
-    <div className="mx-auto flex min-h-screen max-w-6xl items-center px-6 py-10">
+    <div className="mx-auto flex min-h-screen max-w-6xl items-center px-6 py-10 ">
       <div className="grid w-full grid-cols-1 items-center gap-10 md:grid-cols-2">
         <div className="flex justify-center">
           <img
