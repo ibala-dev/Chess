@@ -12,7 +12,7 @@ export class Game {
         this.player1.send(JSON.stringify({ type: "init-game", payload: { color: "white" } }));
         this.player2.send(JSON.stringify({ type: "init_game", payload: { color: "black" } }));
     }
-MakeMove(socket: WebSocket, move: { from: string; to: string }) {
+MakeMove(socket: WebSocket, move: { from: string; to: string; promotion?: string }) {
     const current = this.board.turn() === "w" ? this.player1 : this.player2;
     if (socket !== current) return;
 
@@ -23,7 +23,6 @@ MakeMove(socket: WebSocket, move: { from: string; to: string }) {
         return;
     }
 
-    // send to BOTH players
     const update = JSON.stringify({ type: "move", payload: move });
     this.player1.send(update);
     this.player2.send(update);
