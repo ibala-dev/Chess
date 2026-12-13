@@ -8,8 +8,7 @@ export const useSocket=()=>{
             setsocket(ws)
             console.log("connected");
         }
-        ws.onclose = (e)=>{
-            console.log("closed", e.code, e.reason);
+        ws.onclose = ()=>{
             setsocket(null)
         }
         return() =>{

@@ -1,9 +1,7 @@
 import { type PieceSymbol, type Square, type Color, type Move, Chess } from "chess.js";
 import { useState } from "react";
-
-const PIECES: Record<PieceSymbol, string> = {
-  k: "♚", q: "♛", r: "♜", b: "♝", n: "♞", p: "♟\uFE0E",
-};
+import { PIECES } from "./pieces";
+import { PromotionPicker } from "./PromotionPicker";
 
 export const ChessBoard = ({ board, socket, myColor,fen }: {
   board: ({ square: Square; type: PieceSymbol; color: Color } | null)[][];
@@ -98,25 +96,15 @@ export const ChessBoard = ({ board, socket, myColor,fen }: {
       </div>
 
       {promotion && (
-        <div className="mt-3 flex items-center justify-center gap-2">
-          {(["q", "r", "b", "n"] as const).map((p) => (
-            <button
-              key={p}
-              className="h-14 w-14 rounded bg-[#CEAE82] text-4xl cursor-pointer"
-              style={{ color: myColor === "w" ? "#fff" : "#38352f" }}
-              onClick={() => {
-                sendMove({ ...promotion, promotion: p });
-                setPromotion(null);
-              }}
-            >
-              {PIECES[p]}
-            </button>
-          ))}
-          <button className="text-white cursor-pointer" onClick={() => setPromotion(null)}>
-            Cancel
-          </button>
-        </div>
-      )}
+  <PromotionPicker
+    color={myColor}
+    onPick={(piece) => {
+      sendMove({ ...promotion, promotion: piece });
+      setPromotion(null);
+    }}
+    onCancel={() => setPromotion(null)}
+  />
+)}
     </div>
   );
 };
