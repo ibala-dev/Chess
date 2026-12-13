@@ -1,18 +1,18 @@
-import type { PieceSymbol, Square, Color } from "chess.js";
+import { type PieceSymbol, type Square, type Color, type Move, Chess } from "chess.js";
 import { useState } from "react";
 
 const PIECES: Record<PieceSymbol, string> = {
   k: "♚", q: "♛", r: "♜", b: "♝", n: "♞", p: "♟\uFE0E",
 };
 
-export const ChessBoard = ({ board, socket, myColor }: {
+export const ChessBoard = ({ board, socket, myColor,fen }: {
   board: ({ square: Square; type: PieceSymbol; color: Color } | null)[][];
   socket: WebSocket;
   myColor: string;
+  fen:string
 }) => {
   const [from, setFrom] = useState<Square | null>(null);
   const [promotion, setPromotion] = useState<{ from: Square; to: Square } | null>(null);
-
   const sendMove = (move: { from: Square; to: Square; promotion?: PieceSymbol }) => {
     socket.send(JSON.stringify({ type: "move", payload: move }));
   };
@@ -46,7 +46,9 @@ export const ChessBoard = ({ board, socket, myColor }: {
 
   const order = [0, 1, 2, 3, 4, 5, 6, 7];
   if (myColor === "b") order.reverse();
-
+    const targets: string[] = from
+  ? new Chess(fen).moves({ square: from, verbose: true }).map((m: Move) => m.to)
+  : [];
   return (
     <div className="@container mx-auto w-full max-w-[80vh]">
       <div className="grid grid-cols-8 overflow-hidden rounded select-none">
@@ -75,6 +77,9 @@ export const ChessBoard = ({ board, socket, myColor }: {
                     {PIECES[square.type]}
                   </span>
                 )}
+                {targets.includes(name) && (
+  <span className="pointer-events-none absolute h-1/4 w-1/4 rounded-full bg-black/25" />
+)}
                 {col === 0 && (
                   <span className="absolute left-1 top-0.5 text-[2cqw] font-bold">
                     {8 - i}
@@ -85,6 +90,7 @@ export const ChessBoard = ({ board, socket, myColor }: {
                     {"abcdefgh"[j]}
                   </span>
                 )}
+                
               </div>
             );
           })
