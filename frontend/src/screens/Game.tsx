@@ -74,17 +74,11 @@ const newGame = () => {
   if (!socket) return <div>Connecting</div>;
 
   return (
-    <div className="flex justify-center px-2 lg:px-6">
+    <div className="flex justify-center px-2 lg:px-6 flex-col">
       <div className="pt-4 lg:pt-8 max-w-5xl w-full">
         <div className="grid grid-cols-1 lg:grid-cols-6 gap-4 w-full">
           <div className="lg:col-span-4 w-full"><div className="col-span-4 w-full">
         <div className="lg:col-span-4 w-full">
-            <button
-    onClick={handleResign}
-    className="mt-4 rounded-xl bg-red-600 px-6 py-2 text-white"
-  >
-    Resign
-  </button>
   {winner && (
     <div className="mb-3 rounded-2xl bg-[#CEAE82] p-4 text-center text-2xl text-white">
       {winner === "draw"
@@ -120,7 +114,7 @@ const newGame = () => {
 </div>
            
           </div>
-          <div className="lg:col-span-2 w-full flex flex-col items-center justify-center lg:pl-8 text-white">
+          <div className="lg:col-span-2 w-full flex flex-col items-center justify-center lg:pl-8 text-white ">
             {color ? (
               <div className="text-2xl font-bold">Move History</div>
             ) : (
@@ -128,13 +122,19 @@ const newGame = () => {
                 {isClicked ? "Waiting for opponent..." : "Play"}
             </Button>
             )}
-            <div className="mt-4 max-h-80 overflow-y-auto">
+
+                <button className="text-white bg-[#CEAE82] w-full max-w-100 h-15 rounded-2xl mt-5"
+  onClick={handleResign}
+  >
+    Resign
+            </button>
+            </div>
+            <div className="mt-4 max-h-80 overflow-y-auto ">
     {history.map((move, index) => (
       <div key={index}>
         {index % 2 === 0 ? "White" : "Black"}: {move}
       </div>
     ))}
-  </div>
 </div>
           </div>
         </div>
