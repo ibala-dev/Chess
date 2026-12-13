@@ -109,7 +109,7 @@ const newGame = () => {
     </div>
   )}
 
-  <ChessBoard board={board} socket={socket} myColor={color.charAt(0)} />
+  <ChessBoard board={board} socket={socket} myColor={color.charAt(0)} fen={chessRef.current.fen()}/>
 </div>
 </div>
            
