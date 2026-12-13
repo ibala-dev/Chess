@@ -14,9 +14,10 @@ export function Game() {
   const chessRef = useRef(new Chess());
   const [board, setBoard] = useState(chessRef.current.board());
   const [isClicked, setIsClicked] = useState(false);
-const [color, setColor] = useState("");
-const [winner, setWinner] = useState<string | null>(null);
-const [turn, setTurn] = useState<"w" | "b">("w");
+  const [color, setColor] = useState("");
+  const [winner, setWinner] = useState<string | null>(null);
+  const [turn, setTurn] = useState<"w" | "b">("w");
+  const [history, setHistory] = useState<string[]>([]);
   useEffect(() => {
     if (!socket) return;
 
@@ -27,6 +28,7 @@ const [turn, setTurn] = useState<"w" | "b">("w");
 
       if (type === INIT_GAME) {
         chessRef.current = new Chess();
+        setHistory([])
         setBoard(chessRef.current.board());
         setColor(data.color);
         setWinner(null);
@@ -36,6 +38,7 @@ const [turn, setTurn] = useState<"w" | "b">("w");
         chessRef.current.move(data);
         setBoard(chessRef.current.board());
         setTurn(chessRef.current.turn())
+        setHistory(chessRef.current.history())
       }
        if (type === GAME_OVER) {
       setWinner(data.winner);
@@ -46,6 +49,7 @@ const [turn, setTurn] = useState<"w" | "b">("w");
       socket.onmessage = null;
     };
   }, [socket]);
+
 const handlePlay = () => {
   if (isClicked || !socket || socket.readyState !== WebSocket.OPEN) return;
 
@@ -81,27 +85,27 @@ const handlePlay = () => {
 
   <ChessBoard board={board} socket={socket} myColor={color.charAt(0)} />
 </div>
-  {winner && (
-  <div className="mb-3 rounded-2xl bg-[#CEAE82] p-4 text-center text-2xl text-white">
-    {winner === "draw"
-      ? "Game over: Draw"
-      : `Game over: ${winner} wins ${winner === color ? "🎉" : ""}`}
-  </div>
-)}
 </div>
            
           </div>
           <div className="lg:col-span-2 w-full flex flex-col items-center justify-center lg:pl-8 text-white">
             {color ? (
-              <div className="text-2xl">You are {color}</div>
+              <div className="text-2xl font-bold">Move History</div>
             ) : (
-              <Button onClick={handlePlay}>
-    {isClicked ? "Waiting for opponent..." : "Play"}
-  </Button>
+              <Button onClick={handlePlay}> 
+                {isClicked ? "Waiting for opponent..." : "Play"}
+            </Button>
             )}
+            <div className="mt-4 max-h-80 overflow-y-auto">
+    {history.map((move, index) => (
+      <div key={index}>
+        {index % 2 === 0 ? "White" : "Black"}: {move}
+      </div>
+    ))}
+  </div>
+</div>
           </div>
         </div>
       </div>
-    </div>
   );
 }
