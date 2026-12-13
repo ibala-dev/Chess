@@ -56,6 +56,13 @@ const handlePlay = () => {
   socket.send(JSON.stringify({ type: INIT_GAME }));
   setIsClicked(true);
 };
+const newGame = () => {
+  chessRef.current = new Chess();
+  setBoard(chessRef.current.board());
+  setColor("");
+  setWinner("");
+  socket?.send(JSON.stringify({ type: INIT_GAME }));
+};
   if (!socket) return <div>Connecting</div>;
 
   return (
@@ -69,7 +76,16 @@ const handlePlay = () => {
       {winner === "draw"
         ? "Game over: Draw"
         : `Game over: ${winner} wins ${winner === color ? "🎉" : ""}`}
-    </div>
+<div>
+    <button
+      className="mt-3 rounded-xl bg-[#2f2e2b] px-6 py-2 cursor-pointer"
+      onClick={newGame}
+    >
+      New Game
+    </button>
+  </div>
+</div>
+
   )}
 
   {color && !winner && (
