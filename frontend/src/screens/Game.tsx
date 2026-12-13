@@ -16,6 +16,7 @@ export function Game() {
   const [isClicked, setIsClicked] = useState(false);
 const [color, setColor] = useState("");
 const [winner, setWinner] = useState<string | null>(null);
+const [turn, setTurn] = useState<"w" | "b">("w");
   useEffect(() => {
     if (!socket) return;
 
@@ -34,6 +35,7 @@ const [winner, setWinner] = useState<string | null>(null);
       if (type === MOVE) {
         chessRef.current.move(data);
         setBoard(chessRef.current.board());
+        setTurn(chessRef.current.turn())
       }
        if (type === GAME_OVER) {
       setWinner(data.winner);
@@ -57,7 +59,28 @@ const handlePlay = () => {
       <div className="pt-4 lg:pt-8 max-w-5xl w-full">
         <div className="grid grid-cols-1 lg:grid-cols-6 gap-4 w-full">
           <div className="lg:col-span-4 w-full"><div className="col-span-4 w-full">
+        <div className="lg:col-span-4 w-full">
+  {winner && (
+    <div className="mb-3 rounded-2xl bg-[#CEAE82] p-4 text-center text-2xl text-white">
+      {winner === "draw"
+        ? "Game over: Draw"
+        : `Game over: ${winner} wins ${winner === color ? "🎉" : ""}`}
+    </div>
+  )}
 
+  {color && !winner && (
+    <div
+      className={`mb-3 rounded-2xl p-3 text-center text-xl text-white ${
+        turn === color.charAt(0) ? "bg-[#739552]" : "bg-neutral-700"
+      }`}
+    >
+      {turn === color.charAt(0) ? "Your turn" : "Opponent's turn"} (
+      {turn === "w" ? "White" : "Black"})
+    </div>
+  )}
+
+  <ChessBoard board={board} socket={socket} myColor={color.charAt(0)} />
+</div>
   {winner && (
   <div className="mb-3 rounded-2xl bg-[#CEAE82] p-4 text-center text-2xl text-white">
     {winner === "draw"
@@ -66,7 +89,7 @@ const handlePlay = () => {
   </div>
 )}
 </div>
-            <ChessBoard board={board} socket={socket} myColor={color.charAt(0)} />
+           
           </div>
           <div className="lg:col-span-2 w-full flex flex-col items-center justify-center lg:pl-8 text-white">
             {color ? (
