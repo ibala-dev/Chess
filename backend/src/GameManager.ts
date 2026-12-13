@@ -46,15 +46,36 @@
                     if (!game) {
                         return;
                     }
-                    
-
+                
                     game.MakeMove(socket, message.payload);
                 
                 if (game.isOver()) {
-         this.games = this.games.filter(g => g !== game);
-        }
+                this.games = this.games.filter(g => g !== game);
+                        }
+                } 
+                 if (message.type === "resign") {
+    const game = this.games.find(
+        g => g.player1 === socket || g.player2 === socket
+    );
+
+                if (!game) return;
+                    const isWhite = game.player1 === socket;
+                const winner = isWhite ? "black" : "white";
+
+                    const gameOverMessage = JSON.stringify({
+                    type: "game-over",
+                    payload: { winner }
+                 });
+
+                game.player1.send(gameOverMessage);
+                game.player2.send(gameOverMessage);
+
+                    this.games = this.games.filter(g => g !== game);
+
+                    console.log(`${winner} won by resignation`);
+}   
                 
-                }          
             });
         }
+        
     }
