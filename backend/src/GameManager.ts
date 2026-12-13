@@ -29,10 +29,17 @@
     this.games = this.games.filter(g => g !== game);
 }
         private addHandler(socket: WebSocket) {
+          socket.on("error", (err) => console.log("socket error", err));
             socket.on("message", (data) => {
-                const message = JSON.parse(data.toString());
+                let message: any;
+                try {
+             message = JSON.parse(data.toString());
+                } catch (err) {
+                 return;
+                }
+                    if (!message) return;
                 if (message.type === "init-game") {
-                    this.games = this.games.filter(g => g.player1 !== socket && g.player2 !== socket);
+                    if (this.games.some(g => (g.player1 === socket || g.player2 === socket) && !g.isOver())) return;
                     if (this.pendingUser && this.pendingUser !== socket) {
                         this.games.push(new Game(this.pendingUser, socket));
                         this.pendingUser = null;;
@@ -47,8 +54,8 @@
                         return;
                     }
                 
+                    if (!message.payload?.from || !message.payload?.to) return;
                     game.MakeMove(socket, message.payload);
-                
                 if (game.isOver()) {
                 this.games = this.games.filter(g => g !== game);
                         }
