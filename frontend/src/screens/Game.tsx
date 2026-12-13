@@ -7,6 +7,7 @@ import { useSocket } from "../hooks/useSocket";
 export const INIT_GAME = "init-game";
 export const MOVE = "move";
 export const GAME_OVER = "game-over";
+export const RESIGN = "resign";
 
 export function Game() {
   
@@ -49,7 +50,14 @@ export function Game() {
       socket.onmessage = null;
     };
   }, [socket]);
-
+const handleResign = () => {
+  if (!socket || socket.readyState !== WebSocket.OPEN) return;
+  socket.send(
+    JSON.stringify({
+      type: RESIGN,
+    })
+  );
+};
 const handlePlay = () => {
   if (isClicked || !socket || socket.readyState !== WebSocket.OPEN) return;
 
@@ -71,6 +79,12 @@ const newGame = () => {
         <div className="grid grid-cols-1 lg:grid-cols-6 gap-4 w-full">
           <div className="lg:col-span-4 w-full"><div className="col-span-4 w-full">
         <div className="lg:col-span-4 w-full">
+            <button
+    onClick={handleResign}
+    className="mt-4 rounded-xl bg-red-600 px-6 py-2 text-white"
+  >
+    Resign
+  </button>
   {winner && (
     <div className="mb-3 rounded-2xl bg-[#CEAE82] p-4 text-center text-2xl text-white">
       {winner === "draw"
@@ -84,7 +98,9 @@ const newGame = () => {
       New Game
     </button>
   </div>
+
 </div>
+
 
   )}
 
