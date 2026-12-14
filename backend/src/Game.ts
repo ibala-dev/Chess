@@ -73,6 +73,20 @@ export class Game {
             whiteTurn ? this.whiteTime : this.blackTime
     );
 }
+ reconnect(oldSocket: WebSocket, newSocket: WebSocket) {
+        const isWhite = this.player1 === oldSocket;
+        if (isWhite) this.player1 = newSocket;
+        else this.player2 = newSocket;
+
+        const spent = Date.now() - this.turnStartedAt;
+        const whiteTurn = this.board.turn() === "w";
+        send(newSocket, "reconnect", {
+            color: isWhite ? "white" : "black",
+            moves: this.board.history(),
+            whiteTime: this.whiteTime - (whiteTurn ? spent : 0),
+            blackTime: this.blackTime - (whiteTurn ? 0 : spent),
+        });
+    }
     forfeit(socket: WebSocket) {
         this.end(socket === this.player1 ? "black" : "white");
     }
