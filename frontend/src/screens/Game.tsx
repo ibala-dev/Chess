@@ -5,6 +5,10 @@ import { MoveHistory } from "../components/game/MoveHistory";
 import { TurnStatus } from "../components/game/TurnStatus";
 import { useChessGame } from "../hooks/useChessGame";
 import { useSocket } from "../hooks/useSocket";
+const format = (ms: number) => {
+  const s = Math.ceil(ms / 1000);
+  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+};
 export function Game() {
   const socket = useSocket();
   const game = useChessGame(socket);
@@ -19,6 +23,12 @@ export function Game() {
           <GameOverBanner winner={game.winner} color={game.color} onNewGame={game.newGame} />
         )}
         {playing && <TurnStatus turn={game.turn} color={game.color} />}
+        {game.color && (
+  <div className="flex justify-between text-white">
+    <span>White: {format(game.whiteTime)}</span>
+    <span>Black: {format(game.blackTime)}</span>
+  </div>
+)}
         <ChessBoard board={game.board} fen={game.fen} lastMove={game.lastMove} socket={socket} myColor={game.color.charAt(0)} />
         {playing && <Button onClick={game.resign}>Resign</Button>}
       </div>
