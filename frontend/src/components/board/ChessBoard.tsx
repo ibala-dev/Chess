@@ -48,6 +48,11 @@
       const targets: string[] = from
     ? new Chess(fen).moves({ square: from, verbose: true }).map((m: Move) => m.to)
     : [];
+    const position = new Chess(fen);
+    const checkedKing = position.inCheck()
+      ? board.flat().find((sq) => sq?.type === "k" && sq.color === position.turn())?.square
+      : null;
+      
     return (
       <div className="@container mx-auto w-full max-w-[80vh]">
         <div className="grid grid-cols-8 overflow-hidden rounded select-none">
@@ -56,14 +61,18 @@
               const square = board[i][j];
               const dark = (i + j) % 2 === 1;
               const name = `${"abcdefgh"[j]}${8 - i}` as Square;
+              const isCheck = name === checkedKing;
               const isLast = lastMove?.from === name || lastMove?.to === name;
-
-                          return (
+ return (
                 <div
                   key={name}
                   onClick={() => handleClick(name, square?.color)}
                   className={`relative flex aspect-square items-center justify-center cursor-pointer ${
-                    isLast
+                    isCheck
+                   ? "bg-red-500 text-white"
+                    : isLast
+                   ? "bg-[#f5f682] text-[#739552]"
+                    :isLast
                       ? "bg-[#f5f682] text-[#739552]"
                       : dark
                         ? "bg-[#739552] text-[#ebecd0]"
