@@ -9,7 +9,7 @@ export function useChessGame(socket: WebSocket | null) {
   const [color, setColor] = useState("");
   const [winner, setWinner] = useState<string | null>(null);
   const [isWaiting, setIsWaiting] = useState(false);
-
+  const [lastMove, setLastMove] = useState<{ from: string; to: string } | null>(null);
   const sync = () => {
     setFen(chessRef.current.fen());
     setHistory(chessRef.current.history());
@@ -32,9 +32,11 @@ export function useChessGame(socket: WebSocket | null) {
         reset();
         setColor(data.color);
         setIsWaiting(false);
+        setLastMove(null);
       }
       if (type === MOVE) {
         chessRef.current.move(data);
+        setLastMove(message.payload);
         sync();
       }
       if (type === GAME_OVER) setWinner(data.winner);
@@ -74,5 +76,6 @@ export function useChessGame(socket: WebSocket | null) {
     play,
     newGame,
     resign: () => send(RESIGN),
+    lastMove
   };
 }
