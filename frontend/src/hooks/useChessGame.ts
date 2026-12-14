@@ -10,6 +10,8 @@ export function useChessGame(socket: WebSocket | null) {
   const [winner, setWinner] = useState<string | null>(null);
   const [isWaiting, setIsWaiting] = useState(false);
   const [lastMove, setLastMove] = useState<{ from: string; to: string } | null>(null);
+  const [whiteTime, setWhiteTime] = useState(0);
+const [blackTime, setBlackTime] = useState(0);
   const sync = () => {
     setFen(chessRef.current.fen());
     setHistory(chessRef.current.history());
@@ -33,19 +35,36 @@ export function useChessGame(socket: WebSocket | null) {
         setColor(data.color);
         setIsWaiting(false);
         setLastMove(null);
+        setWhiteTime(data.whiteTime);
+        setBlackTime(data.blackTime);
       }
       if (type === MOVE) {
         chessRef.current.move(data);
         setLastMove(message.payload);
         sync();
+        setWhiteTime(message.payload.whiteTime);
+        setBlackTime(message.payload.blackTime);
+      }
+      if (type === "reconnect") {
+        reset();
+        data.moves.forEach((m: string) => chessRef.current.move(m));
+        sync();
+        setColor(data.color);
+        setIsWaiting(false);
+        setLastMove(chessRef.current.history({ verbose: true }).at(-1) ?? null);
+        setWhiteTime(data.whiteTime);
+        setBlackTime(data.blackTime);
       }
       if (type === GAME_OVER) setWinner(data.winner);
     };
     return () => {
+      const rejoin = () => socket.send(JSON.stringify({ type: "rejoin" }));
+    if (socket.readyState === WebSocket.OPEN) rejoin();
+    else socket.addEventListener("open", rejoin, { once: true });
       socket.onmessage = null;
     };
   }, [socket]);
-
+  
   const send = (type: string) => {
     if (socket?.readyState !== WebSocket.OPEN) return false;
     socket.send(JSON.stringify({ type }));
@@ -64,7 +83,16 @@ export function useChessGame(socket: WebSocket | null) {
   };
 
   const position = new Chess(fen);
+const turn = position.turn();
 
+useEffect(() => {
+  if (!color || winner) return;
+  const id = setInterval(() => {
+    const setTime = turn === "w" ? setWhiteTime : setBlackTime;
+    setTime((t) => Math.max(0, t - 1000));
+  }, 1000);
+  return () => clearInterval(id);
+}, [color, turn, winner]);
   return {
     fen,
     board: position.board(),
@@ -76,6 +104,8 @@ export function useChessGame(socket: WebSocket | null) {
     play,
     newGame,
     resign: () => send(RESIGN),
-    lastMove
+    lastMove,
+    whiteTime,
+    blackTime
   };
 }
