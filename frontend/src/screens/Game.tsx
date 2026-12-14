@@ -5,7 +5,6 @@ import { MoveHistory } from "../components/game/MoveHistory";
 import { TurnStatus } from "../components/game/TurnStatus";
 import { useChessGame } from "../hooks/useChessGame";
 import { useSocket } from "../hooks/useSocket";
-
 export function Game() {
   const socket = useSocket();
   const game = useChessGame(socket);
@@ -20,7 +19,7 @@ export function Game() {
           <GameOverBanner winner={game.winner} color={game.color} onNewGame={game.newGame} />
         )}
         {playing && <TurnStatus turn={game.turn} color={game.color} />}
-        <ChessBoard board={game.board} fen={game.fen} socket={socket} myColor={game.color.charAt(0)} />
+        <ChessBoard board={game.board} fen={game.fen} lastMove={game.lastMove} socket={socket} myColor={game.color.charAt(0)} />
         {playing && <Button onClick={game.resign}>Resign</Button>}
       </div>
       <aside className="mx-auto flex w-full max-w-lg justify-center">
