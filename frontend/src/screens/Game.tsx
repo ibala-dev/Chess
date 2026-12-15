@@ -18,6 +18,7 @@ export function Game() {
 
   return (
     <div className="mx-auto grid w-full max-w-4xl grid-cols-1 items-start gap-6 px-3 py-6 lg:grid-cols-[minmax(0,1fr)_18rem]">
+      
       <div className="mx-auto flex w-full max-w-lg flex-col gap-3">
         {game.winner && (
           <GameOverBanner winner={game.winner} color={game.color} onNewGame={game.newGame} />
@@ -28,17 +29,37 @@ export function Game() {
     <span>White: {format(game.whiteTime)}</span>
     <span>Black: {format(game.blackTime)}</span>
   </div>
-)}
+)}  <Button onClick={() => socket.send(JSON.stringify({ type: "create-room" }))}>
+  Play a friend
+</Button>
         <ChessBoard board={game.board} fen={game.fen} lastMove={game.lastMove} socket={socket} myColor={game.color.charAt(0)} />
         {playing && <Button onClick={game.resign}>Resign</Button>}
       </div>
-      <aside className="mx-auto flex w-full max-w-lg justify-center">
-        {game.color ? (
-          <div className="w-full"><MoveHistory history={game.history} /></div>
-        ) : (
-          <Button onClick={game.play}>{game.isWaiting ? "Waiting for opponent..." : "Play"}</Button>
-        )}
-      </aside>
+    
+
+      <aside className="mx-auto flex w-full max-w-lg flex-col gap-3">
+  {game.color ? (
+    <MoveHistory history={game.history} />
+  ) : (
+    <>
+      <Button onClick={game.play}>
+        {game.isWaiting ? "Waiting for opponent..." : "Play"}
+      </Button>
+      <Button onClick={() => socket.send(JSON.stringify({ type: "create-room" }))}>
+        Play a friend
+      </Button>
+      {game.roomId && (
+        <div className="text-white break-all">
+          Send this link to your friend:
+          <div className="select-all">
+            {`${window.location.origin}${window.location.pathname}?room=${game.roomId}`}
+          </div>
+        </div>
+      )}
+    </>
+  )}
+</aside>
+          
     </div>
   );
 }
