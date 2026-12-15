@@ -57,12 +57,14 @@ const [blackTime, setBlackTime] = useState(0);
       }
       if (type === GAME_OVER) setWinner(data.winner);
     };
-    return () => {
-      const rejoin = () => socket.send(JSON.stringify({ type: "rejoin" }));
-    if (socket.readyState === WebSocket.OPEN) rejoin();
-    else socket.addEventListener("open", rejoin, { once: true });
-      socket.onmessage = null;
-    };
+           const rejoin = () => socket.send(JSON.stringify({ type: "rejoin" }));
+      if (socket.readyState === WebSocket.OPEN) rejoin();
+      else socket.addEventListener("open", rejoin, { once: true });
+
+return () => {
+  socket.removeEventListener("open", rejoin);
+  socket.onmessage = null;
+};
   }, [socket]);
   
   const send = (type: string) => {
