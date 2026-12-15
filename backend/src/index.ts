@@ -8,7 +8,9 @@ const wss = new WebSocketServer({
 
 const gameManager = new GameManager();
 
-wss.on("connection", (ws) => {
-    gameManager.addUser(ws);
-    ws.on("close", () => gameManager.removeUser(ws)); 
+wss.on("connection", (ws, req) => {
+  const url = new URL(req.url ?? "/", "http://localhost");
+  const playerId = url.searchParams.get("playerId");
+  console.log("player connected:", playerId);
+  gameManager.addUser(ws, playerId ?? "");
 });

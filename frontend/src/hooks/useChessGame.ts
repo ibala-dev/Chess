@@ -11,7 +11,8 @@ export function useChessGame(socket: WebSocket | null) {
   const [isWaiting, setIsWaiting] = useState(false);
   const [lastMove, setLastMove] = useState<{ from: string; to: string } | null>(null);
   const [whiteTime, setWhiteTime] = useState(0);
-const [blackTime, setBlackTime] = useState(0);
+  const [blackTime, setBlackTime] = useState(0);
+  const [roomId, setRoomId] = useState("");
   const sync = () => {
     setFen(chessRef.current.fen());
     setHistory(chessRef.current.history());
@@ -34,10 +35,12 @@ const [blackTime, setBlackTime] = useState(0);
         reset();
         setColor(data.color);
         setIsWaiting(false);
+        setRoomId("");
         setLastMove(null);
         setWhiteTime(data.whiteTime);
         setBlackTime(data.blackTime);
       }
+      if (type === "room-created") setRoomId(data.roomId);
       if (type === MOVE) {
         chessRef.current.move(data);
         setLastMove(message.payload);
@@ -57,14 +60,22 @@ const [blackTime, setBlackTime] = useState(0);
       }
       if (type === GAME_OVER) setWinner(data.winner);
     };
-           const rejoin = () => socket.send(JSON.stringify({ type: "rejoin" }));
-      if (socket.readyState === WebSocket.OPEN) rejoin();
-      else socket.addEventListener("open", rejoin, { once: true });
+          const rejoin = () => {
+  socket.send(JSON.stringify({ type: "rejoin" }));
 
-return () => {
-  socket.removeEventListener("open", rejoin);
-  socket.onmessage = null;
+  const room = new URLSearchParams(window.location.search).get("room");
+  if (room) {
+    socket.send(JSON.stringify({ type: "join-room", payload: { roomId: room } }));
+    window.history.replaceState(null, "", window.location.pathname);
+  }
 };
+    if (socket.readyState === WebSocket.OPEN) rejoin();
+    else socket.addEventListener("open", rejoin, { once: true });
+
+    return () => {
+      socket.removeEventListener("open", rejoin);
+      socket.onmessage = null;
+    };
   }, [socket]);
   
   const send = (type: string) => {
@@ -108,6 +119,7 @@ useEffect(() => {
     resign: () => send(RESIGN),
     lastMove,
     whiteTime,
-    blackTime
+    blackTime,
+    roomId
   };
 }

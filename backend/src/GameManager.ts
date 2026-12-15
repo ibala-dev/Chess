@@ -43,7 +43,7 @@ export class GameManager {
         private createRoom(socket: WebSocket) {
             const old = this.findGame(socket);
             if (old && !old.isOver()) return;
-            const roomId = randomUUID().slice(0, 8);
+            const roomId  = Math.random().toString(36).slice(2)
             this.rooms.set(roomId, socket);
             console.log("room created:", roomId);
             socket.send(JSON.stringify({ type: "room-created", payload: { roomId } }));
