@@ -29,9 +29,7 @@ export function Game() {
     <span>White: {format(game.whiteTime)}</span>
     <span>Black: {format(game.blackTime)}</span>
   </div>
-)}  <Button onClick={() => socket.send(JSON.stringify({ type: "create-room" }))}>
-  Play a friend
-</Button>
+)} 
         <ChessBoard board={game.board} fen={game.fen} lastMove={game.lastMove} socket={socket} myColor={game.color.charAt(0)} />
         {playing && <Button onClick={game.resign}>Resign</Button>}
       </div>
