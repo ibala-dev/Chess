@@ -1,12 +1,13 @@
 import WebSocket from "ws";
 import { Game } from "./Game";
 import { INIT_GAME, MOVE, RESIGN } from "./messages";
-
+import { randomUUID } from "crypto";
 export class GameManager {
     private games: Game[] = [];
     private pendingUser: WebSocket | null = null;
     private playerIds = new Map<WebSocket, string>();
     private leaveTimers = new Map<WebSocket, ReturnType<typeof setTimeout>>();
+    private rooms = new Map<string, WebSocket>();   
 
    addUser(socket: WebSocket, playerId: string) {
     this.playerIds.set(socket, playerId);
@@ -23,7 +24,7 @@ export class GameManager {
     this.leaveTimers.set(socket, setTimeout(() => this.forfeit(socket), 30000));
 }
 
-private rejoin(socket: WebSocket) {
+    private rejoin(socket: WebSocket) {
     console.log("rejoin from", this.playerIds.get(socket), "games:", this.games.length);
     const id = this.playerIds.get(socket);
     if (!id) return;
@@ -39,25 +40,30 @@ private rejoin(socket: WebSocket) {
         return;
     }
 }
-
-    private handleMessage(socket: WebSocket, raw: string) {
-        let message: any;
-        console.log("got:", message?.type);
-        if (message?.type === "rejoin") this.rejoin(socket);
-        console.log("got:", message?.type);
-        try {
-            message = JSON.parse(raw);
-        } catch {
-            return;
-        }
-
-
-        if (message?.type === INIT_GAME) this.join(socket);
-        if (message?.type === MOVE) this.move(socket, message.payload);
-        if (message?.type === RESIGN) this.forfeit(socket);
-        if (message?.type === "rejoin") this.rejoin(socket); 
+        private createRoom(socket: WebSocket) {
+            const old = this.findGame(socket);
+            if (old && !old.isOver()) return;
+            const roomId = randomUUID().slice(0, 8);
+            this.rooms.set(roomId, socket);
+            console.log("room created:", roomId);
+            socket.send(JSON.stringify({ type: "room-created", payload: { roomId } }));
+}
+        private handleMessage(socket: WebSocket, raw: string) {
+    let message: any;
+    try {
+        message = JSON.parse(raw);
+    } catch {
+        return;
     }
+    console.log("got:", message?.type);
 
+    if (message?.type === INIT_GAME) this.join(socket);
+    if (message?.type === "create-room") this.createRoom(socket);
+    if (message?.type === MOVE) this.move(socket, message.payload);
+    if (message?.type === RESIGN) this.forfeit(socket);
+    if (message?.type === "rejoin") this.rejoin(socket);
+    if (message?.type === "join-room") this.joinRoom(socket, message.payload?.roomId);
+}
     private join(socket: WebSocket) {
         if (this.findGame(socket)) return;
         if (this.pendingUser && this.pendingUser !== socket) {
@@ -70,6 +76,16 @@ private rejoin(socket: WebSocket) {
         }
     }
 
+    private joinRoom(socket: WebSocket, roomId: string) {
+    const host = this.rooms.get(roomId);
+    if (!host || this.findGame(socket)) return;
+    if (this.playerIds.get(host) === this.playerIds.get(socket)) return; 
+
+    this.rooms.delete(roomId);
+    if (this.findGame(host)) return; 
+    if (this.pendingUser === host || this.pendingUser === socket) this.pendingUser = null;
+    this.games.push(new Game(host, socket));
+}
     private move(socket: WebSocket, move: any) {
         const game = this.findGame(socket);
         if (!game || !move?.from || !move?.to) return;
@@ -92,6 +108,9 @@ private rejoin(socket: WebSocket) {
     }
 
     private remove(game: Game) {
+        this.rooms.forEach((host, id) => {
+            if (host === game.player1 || host === game.player2) this.rooms.delete(id);
+        });
         this.games = this.games.filter((g) => g !== game);
     }
 }
