@@ -12,6 +12,7 @@ function Providers({ children }: { children: ReactNode }) {
     <NeonAuthUIProvider
       authClient={authClient}
       emailOTP
+      emailVerification={{ otp: true }}
       redirectTo="/game"
       navigate={navigate}
       Link={({ href, ...props }) => <Link to={href} {...props} />}
