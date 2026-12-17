@@ -8,6 +8,7 @@ import { useSocket } from "../hooks/useSocket";
 import { PlayerProfile } from '../components/PlayerProfile';
 import { LogoutButton } from '../components/LogoutButton';
 import { useState } from "react";
+import { Link } from "react-router-dom";
 const format = (ms: number) => {
   const s = Math.ceil(ms / 1000);
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
@@ -43,17 +44,24 @@ const handleShare = async () => {
     return (
       <div className="flex min-h-screen flex-col lg:flex-row">
         <nav className="flex items-center justify-between gap-4 bg-[#262522] p-4 lg:w-52 lg:flex-col lg:items-start">
-          <div className="w-full">
-            <PlayerProfile/>
-          </div>
-          <div className="lg:mt-auto"><LogoutButton /></div>
-        </nav>
+  <PlayerProfile />
+  <div className="flex items-center gap-4 lg:mt-auto lg:flex-col lg:items-start">
+    <LogoutButton />
+    <Link to="/puzzles" className="text-white hover:underline">Puzzles</Link>
+  </div>
+</nav>
         <main className="flex flex-1 flex-col items-center justify-center gap-4 p-3 lg:flex-row lg:items-stretch">
         <div className="flex w-full max-w-[calc(100dvh-8rem)] flex-col justify-center gap-2">
         {game.color && (
           <div className="text-white">Opponent: {format(game.color.charAt(0) === "b" ? game.whiteTime : game.blackTime)}</div>
         )}
-<ChessBoard board={game.board} fen={game.fen} lastMove={game.lastMove} socket={socket} myColor={game.color.charAt(0)} />
+    <ChessBoard
+  board={game.board}
+  fen={game.fen}
+  lastMove={game.lastMove}
+  myColor={game.color.charAt(0)}
+  onMove={(move) => socket.send(JSON.stringify({ type: "move", payload: move }))}
+    />
         {game.color && (
           <div className="text-white">You: {format(game.color.charAt(0) === "b" ? game.blackTime : game.whiteTime)}</div>
         )}
@@ -83,7 +91,7 @@ const handleShare = async () => {
       <option value={15}>15 minutes</option>
       <option value={30}>30 minutes</option>
     </select>
-    <Button onClick={() => game.play(minutes)}>Start</Button>
+    <Button onClick={() => game.play()}>Start</Button>
   </>
 )}
       <Button onClick={() => socket.send(JSON.stringify({ type: "create-room", minutes }))}>
