@@ -3,19 +3,15 @@
   import { PIECES } from "./pieces";
   import { PromotionPicker } from "./PromotionPicker";
 
-  export const ChessBoard = ({ board, socket, myColor,fen, lastMove }: {
-    board: ({ square: Square; type: PieceSymbol; color: Color } | null)[][];
-    socket: WebSocket;
-    myColor: string;
-    fen:string
-    lastMove: { from: string; to: string } | null;
-  }) => {
+export const ChessBoard = ({ board, onMove: sendMove, myColor, fen, lastMove }: {
+  board: ({ square: Square; type: PieceSymbol; color: Color } | null)[][];
+  onMove: (move: { from: Square; to: Square; promotion?: PieceSymbol }) => void;
+  myColor: string;
+  fen: string;
+  lastMove: { from: string; to: string } | null;
+}) => {
     const [from, setFrom] = useState<Square | null>(null);
-    const [promotion, setPromotion] = useState<{ from: Square; to: Square } | null>(null);
-    const sendMove = (move: { from: Square; to: Square; promotion?: PieceSymbol }) => {
-      socket.send(JSON.stringify({ type: "move", payload: move }));
-    };
-
+    const [promotion, setPromotion] = useState<{ from: Square; to: Square } | null>(null)
     const handleClick = (target: Square, pieceColor?: Color) => {
       setPromotion(null);
 
@@ -63,7 +59,7 @@
               const name = `${"abcdefgh"[j]}${8 - i}` as Square;
               const isCheck = name === checkedKing;
               const isLast = lastMove?.from === name || lastMove?.to === name;
- return (
+           return (
                 <div
                   key={name}
                   onClick={() => handleClick(name, square?.color)}
