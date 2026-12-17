@@ -9,6 +9,7 @@ import { PlayerProfile } from '../components/PlayerProfile';
 import { LogoutButton } from '../components/LogoutButton';
 import { useState } from "react";
 import { Link } from "react-router-dom";
+import chesslogo from "../public/chesslogo.png";
 const format = (ms: number) => {
   const s = Math.ceil(ms / 1000);
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
@@ -43,11 +44,13 @@ const handleShare = async () => {
   if (!socket) return <div className="p-8 text-center text-white">Connecting...</div>;
     return (
       <div className="flex min-h-screen flex-col lg:flex-row">
+        
         <nav className="flex items-center justify-between gap-4 bg-[#262522] p-4 lg:w-52 lg:flex-col lg:items-start">
-  <PlayerProfile />
+             <img src={chesslogo} alt="Chess Logo" />
   <div className="flex items-center gap-4 lg:mt-auto lg:flex-col lg:items-start">
     <LogoutButton />
     <Link to="/puzzles" className="text-white hover:underline">Puzzles</Link>
+    <PlayerProfile/>
   </div>
 </nav>
         <main className="flex flex-1 flex-col items-center justify-center gap-4 p-3 lg:flex-row lg:items-stretch">
