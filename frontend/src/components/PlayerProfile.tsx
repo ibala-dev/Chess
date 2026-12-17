@@ -10,7 +10,7 @@ export function PlayerProfile() {
   const displayName = name || email.split('@')[0];
 
   return (
-    <div className="flex items-center  text-white">
+    <div className="flex  items-center  text-white">
       {image ? (
         <img src={image} alt="" className="h-10 w-10 rounded object-cover" />
       ) : (
@@ -19,6 +19,7 @@ export function PlayerProfile() {
         </div>
       )}
       <span className="font-semibold">{displayName}</span>
+      <LogoutButton/>
     </div>
   );
 }
