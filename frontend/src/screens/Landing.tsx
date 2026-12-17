@@ -20,7 +20,7 @@ export function Landing() {
       </header>
 
       <div className="grid w-full grid-cols-1 items-center gap-10 md:grid-cols-2">
-        <div className="flex justify-center">
+        <div className="flex justify-center w-100">
           <img
             src={chessImage}
             alt="Chess"
