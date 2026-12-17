@@ -45,13 +45,40 @@ const handleShare = async () => {
     return (
       <div className="flex min-h-screen flex-col lg:flex-row">
         
-        <nav className="flex items-center justify-between gap-4 bg-[#262522] p-4 lg:w-52 lg:flex-col lg:items-start">
-             <img src={chesslogo} alt="Chess Logo" />
-  <div className="flex items-center gap-4 lg:mt-auto lg:flex-col lg:items-start">
-    <LogoutButton />
-    <Link to="/puzzles" className="text-white hover:underline">Puzzles</Link>
-    <PlayerProfile/>
+       <nav className="flex flex-col gap-4 bg-[#262522] p-4 lg:w-52">
+  <img src={chesslogo} alt="Chess" className="w-32" />
+  <PlayerProfile />
+  {!game.color && (
+  <div className="flex w-full flex-col gap-3">
+    <Button onClick={() => setShowTimes(true)}>
+      {game.isWaiting ? "Waiting for opponent..." : "Play Online"}
+    </Button>
+
+    {showTimes && !game.isWaiting && (
+      <>
+        <select
+          value={minutes}
+          onChange={(e) => setMinutes(Number(e.target.value))}
+          className="w-full rounded bg-stone-700 p-3 text-white"
+        >
+          <option value={10}>10 minutes</option>
+          <option value={15}>15 minutes</option>
+          <option value={30}>30 minutes</option>
+        </select>
+        <Button onClick={() => game.play(minutes)}>Start</Button>
+      </>
+    )}
+
+    <Button onClick={() => socket.send(JSON.stringify({ type: "create-room", minutes }))}>
+      Play a friend
+    </Button>
+    {game.roomId && <Button onClick={handleShare}>Share Game</Button>}
   </div>
+)}
+<div className="flex flex-col items-start gap-3 lg:mt-auto">
+  <Link to="/puzzles" className="text-white hover:underline">Puzzles</Link>
+  <LogoutButton />
+</div>
 </nav>
         <main className="flex flex-1 flex-col items-center justify-center gap-4 p-3 lg:flex-row lg:items-stretch">
         <div className="flex w-full max-w-[calc(100dvh-8rem)] flex-col justify-center gap-2">
@@ -59,8 +86,8 @@ const handleShare = async () => {
           <div className="text-white">Opponent: {format(game.color.charAt(0) === "b" ? game.whiteTime : game.blackTime)}</div>
         )}
     <ChessBoard
-  board={game.board}
-  fen={game.fen}
+         board={game.board}
+       fen={game.fen}
   lastMove={game.lastMove}
   myColor={game.color.charAt(0)}
   onMove={(move) => socket.send(JSON.stringify({ type: "move", payload: move }))}
@@ -75,42 +102,7 @@ const handleShare = async () => {
           <GameOverBanner winner={game.winner} color={game.color} onNewGame={game.newGame} />
         )}
         {playing && <TurnStatus turn={game.turn} color={game.color} />}
-  {game.color ? (
-    <MoveHistory history={game.history} />
-  ) : (
-    <>
-      <Button onClick={() => setShowTimes(true)}>
-  {game.isWaiting ? "Waiting for opponent..." : "Play Online"}
-</Button>
-
-{showTimes && !game.isWaiting && (
-  <>
-    <select
-      value={minutes}
-      onChange={(e) => setMinutes(Number(e.target.value))}
-      className="w-full rounded bg-stone-700 p-3 text-white"
-    >
-      <option value={10}>10 minutes</option>
-      <option value={15}>15 minutes</option>
-      <option value={30}>30 minutes</option>
-    </select>
-    <Button onClick={() => game.play()}>Start</Button>
-  </>
-)}
-      <Button onClick={() => socket.send(JSON.stringify({ type: "create-room", minutes }))}>
-       Play a friend
-      </Button>
-      {game.roomId && (
-      <div className="text-white break-all">
-        Send this link to your friend:
-        <button onClick={handleShare}>
-          Share Game
-        </button>
-      </div>
-
-      )}
-    </>
-  )}
+ {game.color && <MoveHistory history={game.history} />}
         {playing && <Button onClick={game.resign}>Resign</Button>}
 </aside>
       </main>
