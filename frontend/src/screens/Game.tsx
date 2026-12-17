@@ -15,6 +15,7 @@ const format = (ms: number) => {
 
 export function Game() {
 const [minutes, setMinutes] = useState(10);
+const [showTimes, setShowTimes] = useState(false);
 const handleShare = async () => {
   const roomLink = `${window.location.origin}${window.location.pathname}?room=${game.roomId}`;
 
@@ -67,17 +68,24 @@ const handleShare = async () => {
     <MoveHistory history={game.history} />
   ) : (
     <>
-            <div className="flex gap-2">
-          {[10, 15, 30].map((m) => (
-            <button key={m} onClick={() => setMinutes(m)}
-              className={`flex-1 rounded py-2 text-white ${minutes === m ? "bg-green-600" : "bg-stone-700"}`}>
-              {m} min
-            </button>
-          ))}
-        </div>
-      <Button onClick={game.play}>
-        {game.isWaiting ? "Waiting for opponent..." : "Play Online"}
-      </Button>
+      <Button onClick={() => setShowTimes(true)}>
+  {game.isWaiting ? "Waiting for opponent..." : "Play Online"}
+</Button>
+
+{showTimes && !game.isWaiting && (
+  <>
+    <select
+      value={minutes}
+      onChange={(e) => setMinutes(Number(e.target.value))}
+      className="w-full rounded bg-stone-700 p-3 text-white"
+    >
+      <option value={10}>10 minutes</option>
+      <option value={15}>15 minutes</option>
+      <option value={30}>30 minutes</option>
+    </select>
+    <Button onClick={() => game.play(minutes)}>Start</Button>
+  </>
+)}
       <Button onClick={() => socket.send(JSON.stringify({ type: "create-room", minutes }))}>
        Play a friend
       </Button>
