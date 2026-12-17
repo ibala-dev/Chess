@@ -38,29 +38,28 @@ const handleShare = async () => {
 
   if (!socket) return <div className="p-8 text-center text-white">Connecting...</div>;
     return (
-      <div className="grid w-full grid-cols-1 items-start gap-6 px-3 py-6 lg:grid-cols-[12rem_minmax(0,1fr)_18rem]">
-        <div className="mx-auto w-full max-w-lg">
+      <div className="flex min-h-screen flex-col lg:flex-row">
+        <nav className="flex items-center justify-between gap-4 bg-[#262522] p-4 lg:w-52 lg:flex-col lg:items-start">
           <div className="w-full">
             <PlayerProfile/>
           </div>
-        </div>
-        <div className="mx-auto flex w-full max-w-lg flex-col gap-3">
+        </nav>
+        <main className="flex flex-1 flex-col items-center justify-center gap-4 p-3 lg:flex-row lg:items-stretch">
+        <div className="flex w-full max-w-[calc(100dvh-8rem)] flex-col justify-center gap-2">
+        {game.color && (
+          <div className="text-white">Opponent: {format(game.color.charAt(0) === "b" ? game.whiteTime : game.blackTime)}</div>
+        )}
+<ChessBoard board={game.board} fen={game.fen} lastMove={game.lastMove} socket={socket} myColor={game.color.charAt(0)} />
+        {game.color && (
+          <div className="text-white">You: {format(game.color.charAt(0) === "b" ? game.blackTime : game.whiteTime)}</div>
+        )}
+      </div>
+    
+      <aside className="flex w-full max-w-lg flex-col gap-3 rounded-lg bg-[#262522] p-4 lg:w-80">
         {game.winner && (
           <GameOverBanner winner={game.winner} color={game.color} onNewGame={game.newGame} />
         )}
         {playing && <TurnStatus turn={game.turn} color={game.color} />}
-        {game.color && (
-  <div className="flex justify-between text-white">
-    <span>White: {format(game.whiteTime)}</span>
-    <span>Black: {format(game.blackTime)}</span>
-    
-  </div>
-)} 
-<ChessBoard board={game.board} fen={game.fen} lastMove={game.lastMove} socket={socket} myColor={game.color.charAt(0)} />
-{playing && <Button onClick={game.resign}>Resign</Button>}
-      </div>
-    
-      <aside className="mx-auto flex w-full max-w-lg flex-col gap-3">
   {game.color ? (
     <MoveHistory history={game.history} />
   ) : (
@@ -82,7 +81,9 @@ const handleShare = async () => {
       )}
     </>
   )}
+        {playing && <Button onClick={game.resign}>Resign</Button>}
 </aside>
+      </main>
           
     </div>
   );
