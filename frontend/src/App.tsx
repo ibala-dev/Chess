@@ -5,6 +5,7 @@ import { Landing } from './screens/Landing';
 import { Game } from './screens/Game';
 import { Auth } from './pages/auth';
 import { Account } from './pages/account';
+import { Puzzles } from './screens/Puzzles';
 
 function App() {
   return (
@@ -14,6 +15,7 @@ function App() {
         <Route path="/game" element={<><SignedIn><Game /></SignedIn><RedirectToSignIn /></>} />
         <Route path="/auth/:pathname" element={<Auth />} />
         <Route path="/account/:pathname" element={<Account />} />
+        <Route path="/puzzles" element={<Puzzles />} />
       </Routes>
     </div>
   );
