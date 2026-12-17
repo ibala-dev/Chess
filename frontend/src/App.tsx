@@ -1,19 +1,22 @@
-import './App.css'
-import { BrowserRouter, Route, Routes } from 'react-router-dom'
-import { Landing } from './screens/Landing'
-import { Game } from './screens/Game'
+import './App.css';
+import { Route, Routes } from 'react-router-dom';
+import { SignedIn, RedirectToSignIn } from '@neondatabase/neon-js/auth/react';
+import { Landing } from './screens/Landing';
+import { Game } from './screens/Game';
+import { Auth } from './pages/auth';
+import { Account } from './pages/account';
 
 function App() {
   return (
     <div className='min-h-screen bg-[#302e2b]'>
-      <BrowserRouter>
-        <Routes>
-          <Route path='/' element={<Landing />} />
-          <Route path='/game' element={<Game />} />
-        </Routes>
-      </BrowserRouter>
+      <Routes>
+        <Route path="/" element={<Landing />} />
+        <Route path="/game" element={<><SignedIn><Game /></SignedIn><RedirectToSignIn /></>} />
+        <Route path="/auth/:pathname" element={<Auth />} />
+        <Route path="/account/:pathname" element={<Account />} />
+      </Routes>
     </div>
-  )
+  );
 }
 
-export default App
+export default App;

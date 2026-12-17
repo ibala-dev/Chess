@@ -1,9 +1,6 @@
-"use strict";
-Object.defineProperty(exports, "__esModule", { value: true });
-exports.GameManager = void 0;
-const Game_1 = require("./Game");
-const messages_1 = require("./messages");
-class GameManager {
+import { Game } from "./Game.js";
+import { INIT_GAME, MOVE, RESIGN } from "./messages.js";
+export class GameManager {
     constructor() {
         this.games = [];
         this.pendingUser = null;
@@ -60,13 +57,13 @@ class GameManager {
             return;
         }
         console.log("got:", message === null || message === void 0 ? void 0 : message.type);
-        if ((message === null || message === void 0 ? void 0 : message.type) === messages_1.INIT_GAME)
+        if ((message === null || message === void 0 ? void 0 : message.type) === INIT_GAME)
             this.join(socket);
         if ((message === null || message === void 0 ? void 0 : message.type) === "create-room")
             this.createRoom(socket);
-        if ((message === null || message === void 0 ? void 0 : message.type) === messages_1.MOVE)
+        if ((message === null || message === void 0 ? void 0 : message.type) === MOVE)
             this.move(socket, message.payload);
-        if ((message === null || message === void 0 ? void 0 : message.type) === messages_1.RESIGN)
+        if ((message === null || message === void 0 ? void 0 : message.type) === RESIGN)
             this.forfeit(socket);
         if ((message === null || message === void 0 ? void 0 : message.type) === "rejoin")
             this.rejoin(socket);
@@ -77,7 +74,7 @@ class GameManager {
         if (this.findGame(socket))
             return;
         if (this.pendingUser && this.pendingUser !== socket) {
-            this.games.push(new Game_1.Game(this.pendingUser, socket));
+            this.games.push(new Game(this.pendingUser, socket));
             this.pendingUser = null;
             const old = this.findGame(socket);
             if (old === null || old === void 0 ? void 0 : old.isOver())
@@ -98,7 +95,7 @@ class GameManager {
             return;
         if (this.pendingUser === host || this.pendingUser === socket)
             this.pendingUser = null;
-        this.games.push(new Game_1.Game(host, socket));
+        this.games.push(new Game(host, socket));
     }
     move(socket, move) {
         const game = this.findGame(socket);
@@ -129,4 +126,3 @@ class GameManager {
         this.games = this.games.filter((g) => g !== game);
     }
 }
-exports.GameManager = GameManager;

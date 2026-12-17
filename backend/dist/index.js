@@ -1,12 +1,10 @@
-"use strict";
-Object.defineProperty(exports, "__esModule", { value: true });
-const ws_1 = require("ws");
-const GameManager_1 = require("./GameManager");
-const wss = new ws_1.WebSocketServer({
+import { WebSocketServer } from "ws";
+import { GameManager } from "./GameManager.js";
+const wss = new WebSocketServer({
     host: "0.0.0.0",
     port: 8080
 });
-const gameManager = new GameManager_1.GameManager();
+const gameManager = new GameManager();
 wss.on("connection", (ws, req) => {
     var _a;
     const url = new URL((_a = req.url) !== null && _a !== void 0 ? _a : "/", "http://localhost");

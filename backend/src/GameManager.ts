@@ -1,7 +1,6 @@
 import WebSocket from "ws";
-import { Game } from "./Game";
-import { INIT_GAME, MOVE, RESIGN } from "./messages";
-import { randomUUID } from "crypto";
+import { Game } from "./Game.js";
+import { INIT_GAME, MOVE, RESIGN } from "./messages.js";
 export class GameManager {
     private games: Game[] = [];
     private pendingUser: WebSocket | null = null;

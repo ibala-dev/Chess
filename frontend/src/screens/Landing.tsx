@@ -1,12 +1,24 @@
 import chessImage from "../public/chess.png";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+import { SignedIn, SignedOut, UserButton } from "@neondatabase/neon-js/auth/react";
 import { Button } from "../components/Button";
 
 export function Landing() {
   const navigate = useNavigate();
 
   return (
-    <div className="mx-auto flex min-h-screen max-w-6xl items-center px-6 py-10 ">
+    <div className="relative mx-auto flex min-h-screen max-w-6xl items-center px-6 py-10">
+      <header className="absolute top-6 right-6">
+        <SignedOut>
+          <Link to="/auth/sign-in" className="font-semibold text-white hover:underline">
+            Login
+          </Link>
+        </SignedOut>
+        <SignedIn>
+          <UserButton />
+        </SignedIn>
+      </header>
+
       <div className="grid w-full grid-cols-1 items-center gap-10 md:grid-cols-2">
         <div className="flex justify-center">
           <img

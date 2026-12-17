@@ -1,23 +1,20 @@
-"use strict";
-Object.defineProperty(exports, "__esModule", { value: true });
-exports.Game = void 0;
-const chess_js_1 = require("chess.js");
-const GameRecorder_1 = require("./GameRecorder");
-const messages_1 = require("./messages");
+import { Chess } from "chess.js";
+import { GameRecorder } from "./GameRecorder.js";
+import { GAME_OVER, INIT_GAME, MOVE } from "./messages.js";
 const TOTAL_TIME = 10 * 60 * 1000;
 const send = (socket, type, payload) => socket.send(JSON.stringify({ type, payload }));
-class Game {
+export class Game {
     constructor(player1, player2) {
         this.player1 = player1;
         this.player2 = player2;
-        this.board = new chess_js_1.Chess();
-        this.recorder = new GameRecorder_1.GameRecorder();
+        this.board = new Chess();
+        this.recorder = new GameRecorder();
         this.whiteTime = TOTAL_TIME;
         this.blackTime = TOTAL_TIME;
         this.turnStartedAt = Date.now();
         this.finished = false;
-        send(player1, messages_1.INIT_GAME, { color: "white", whiteTime: this.whiteTime, blackTime: this.blackTime });
-        send(player2, messages_1.INIT_GAME, { color: "black", whiteTime: this.whiteTime, blackTime: this.blackTime });
+        send(player1, INIT_GAME, { color: "white", whiteTime: this.whiteTime, blackTime: this.blackTime });
+        send(player2, INIT_GAME, { color: "black", whiteTime: this.whiteTime, blackTime: this.blackTime });
         this.startTimer();
     }
     has(socket) {
@@ -50,7 +47,7 @@ class Game {
         console.log("white:", this.whiteTime, "black:", this.blackTime);
         const history = this.board.history();
         this.recorder.move(history.length, history[history.length - 1]);
-        this.broadcast(messages_1.MOVE, Object.assign(Object.assign({}, move), { check: this.board.inCheck(), whiteTime: this.whiteTime, blackTime: this.blackTime }));
+        this.broadcast(MOVE, Object.assign(Object.assign({}, move), { check: this.board.inCheck(), whiteTime: this.whiteTime, blackTime: this.blackTime }));
         if (this.isOver()) {
             const loser = this.board.turn() === "w" ? "white" : "black";
             const winner = loser === "white" ? "black" : "white";
@@ -83,7 +80,7 @@ class Game {
     end(winner) {
         this.finished = true;
         clearTimeout(this.timer);
-        this.broadcast(messages_1.GAME_OVER, { winner });
+        this.broadcast(GAME_OVER, { winner });
         this.recorder.result(winner);
     }
     broadcast(type, payload) {
@@ -91,4 +88,3 @@ class Game {
         send(this.player2, type, payload);
     }
 }
-exports.Game = Game;

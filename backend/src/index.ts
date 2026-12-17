@@ -1,5 +1,5 @@
 import { WebSocketServer } from "ws";
-import { GameManager } from "./GameManager";
+import { GameManager } from "./GameManager.js";
 
 const wss = new WebSocketServer({
     host: "0.0.0.0",

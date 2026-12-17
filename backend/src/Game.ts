@@ -1,7 +1,7 @@
 import WebSocket from "ws";
 import { Chess } from "chess.js";
-import { GameRecorder } from "./GameRecorder";
-import { GAME_OVER, INIT_GAME, MOVE } from "./messages";
+import { GameRecorder } from "./GameRecorder.js";
+import { GAME_OVER, INIT_GAME, MOVE } from "./messages.js";
 const TOTAL_TIME = 10 * 60 * 1000;
 const send = (socket: WebSocket, type: string, payload: object) =>
     socket.send(JSON.stringify({ type, payload }));
