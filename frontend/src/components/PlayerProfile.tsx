@@ -1,6 +1,4 @@
 import { authClient } from '../lib/neon';
-import { LogoutButton } from './LogoutButton';
-
 export function PlayerProfile() {
   const { data: session, isPending } = authClient.useSession();
 
@@ -19,7 +17,6 @@ export function PlayerProfile() {
         </div>
       )}
       <span className="font-semibold">{displayName}</span>
-      <LogoutButton/>
     </div>
   );
 }
