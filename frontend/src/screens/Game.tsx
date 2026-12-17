@@ -6,6 +6,7 @@ import { TurnStatus } from "../components/game/TurnStatus";
 import { useChessGame } from "../hooks/useChessGame";
 import { useSocket } from "../hooks/useSocket";
 import { PlayerProfile } from '../components/PlayerProfile';
+import { LogoutButton } from '../components/LogoutButton';
 const format = (ms: number) => {
   const s = Math.ceil(ms / 1000);
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
@@ -43,6 +44,7 @@ const handleShare = async () => {
           <div className="w-full">
             <PlayerProfile/>
           </div>
+          <div className="lg:mt-auto"><LogoutButton /></div>
         </nav>
         <main className="flex flex-1 flex-col items-center justify-center gap-4 p-3 lg:flex-row lg:items-stretch">
         <div className="flex w-full max-w-[calc(100dvh-8rem)] flex-col justify-center gap-2">
