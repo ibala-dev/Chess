@@ -10,7 +10,28 @@ const format = (ms: number) => {
   const s = Math.ceil(ms / 1000);
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 };
+
 export function Game() {
+
+const handleShare = async () => {
+  const roomLink = `${window.location.origin}${window.location.pathname}?room=${game.roomId}`;
+
+  try {
+    if (navigator.share) {
+      await navigator.share({
+        title: "Join my Chess Game",
+        text: "Let's play chess together!",
+        url: roomLink,
+      });
+    } else {
+      await navigator.clipboard.writeText(roomLink);
+      alert("Room link copied!");
+    }
+  } catch (error) {
+    console.log(error);
+  }
+};
+
   const socket = useSocket();
   const game = useChessGame(socket);
   const playing = game.color && !game.winner;
@@ -35,7 +56,7 @@ export function Game() {
     
   </div>
 )} 
-          <ChessBoard board={game.board} fen={game.fen} lastMove={game.lastMove} socket={socket} myColor={game.color.charAt(0)} />
+<ChessBoard board={game.board} fen={game.fen} lastMove={game.lastMove} socket={socket} myColor={game.color.charAt(0)} />
 {playing && <Button onClick={game.resign}>Resign</Button>}
       </div>
     
@@ -45,19 +66,19 @@ export function Game() {
   ) : (
     <>
       <Button onClick={game.play}>
-        {game.isWaiting ? "Waiting for opponent..." : "Play"}
+        {game.isWaiting ? "Waiting for opponent..." : "Play Online"}
       </Button>
       <Button onClick={() => socket.send(JSON.stringify({ type: "create-room" }))}>
         Play a friend
       </Button>
       {game.roomId && (
-        <div className="text-white break-all">
-          Send this link to your friend:
-          <div className="select-all">
-            {`${window.location.origin}${window.location.pathname}?room=${game.roomId}`}
-            
-          </div>
-        </div>
+      <div className="text-white break-all">
+        Send this link to your friend:
+        <button onClick={handleShare}>
+          Share Game
+        </button>
+      </div>
+
       )}
     </>
   )}
