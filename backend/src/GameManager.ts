@@ -7,6 +7,7 @@ export class GameManager {
     private playerIds = new Map<WebSocket, string>();
     private leaveTimers = new Map<WebSocket, ReturnType<typeof setTimeout>>();
     private rooms = new Map<string, WebSocket>();   
+    
 
    addUser(socket: WebSocket, playerId: string) {
     this.playerIds.set(socket, playerId);

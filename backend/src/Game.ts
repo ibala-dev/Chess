@@ -2,20 +2,20 @@ import WebSocket from "ws";
 import { Chess } from "chess.js";
 import { GameRecorder } from "./GameRecorder.js";
 import { GAME_OVER, INIT_GAME, MOVE } from "./messages.js";
-const TOTAL_TIME = 10 * 60 * 1000;
 const send = (socket: WebSocket, type: string, payload: object) =>
     socket.send(JSON.stringify({ type, payload }));
 
 export class Game {
     private board = new Chess();
     private recorder = new GameRecorder();
-    private whiteTime = TOTAL_TIME;
-    private blackTime = TOTAL_TIME;
+    private whiteTime: number;
+    private blackTime: number;;
     private turnStartedAt = Date.now();
     private timer?: ReturnType<typeof setTimeout>;
     private finished = false;
 
-    constructor(public player1: WebSocket, public player2: WebSocket) {
+         constructor(public player1: WebSocket, public player2: WebSocket, minutes = 10) {
+         this.whiteTime = this.blackTime = minutes * 60 * 1000;
                 send(player1, INIT_GAME, { color: "white", whiteTime: this.whiteTime, blackTime: this.blackTime });
                 send(player2, INIT_GAME, { color: "black", whiteTime: this.whiteTime, blackTime: this.blackTime });
         this.startTimer();
@@ -40,7 +40,7 @@ export class Game {
         }
         const now = Date.now();
         const spent = now - this.turnStartedAt;
-
+        this.startTimer();
             if (socket === this.player1) {
             this.whiteTime -= spent;
             } else {

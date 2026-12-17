@@ -7,13 +7,14 @@ import { useChessGame } from "../hooks/useChessGame";
 import { useSocket } from "../hooks/useSocket";
 import { PlayerProfile } from '../components/PlayerProfile';
 import { LogoutButton } from '../components/LogoutButton';
+import { useState } from "react";
 const format = (ms: number) => {
   const s = Math.ceil(ms / 1000);
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 };
 
 export function Game() {
-
+const [minutes, setMinutes] = useState(10);
 const handleShare = async () => {
   const roomLink = `${window.location.origin}${window.location.pathname}?room=${game.roomId}`;
 
@@ -66,11 +67,19 @@ const handleShare = async () => {
     <MoveHistory history={game.history} />
   ) : (
     <>
+            <div className="flex gap-2">
+          {[10, 15, 30].map((m) => (
+            <button key={m} onClick={() => setMinutes(m)}
+              className={`flex-1 rounded py-2 text-white ${minutes === m ? "bg-green-600" : "bg-stone-700"}`}>
+              {m} min
+            </button>
+          ))}
+        </div>
       <Button onClick={game.play}>
         {game.isWaiting ? "Waiting for opponent..." : "Play Online"}
       </Button>
-      <Button onClick={() => socket.send(JSON.stringify({ type: "create-room" }))}>
-        Play a friend
+      <Button onClick={() => socket.send(JSON.stringify({ type: "create-room", minutes }))}>
+       Play a friend
       </Button>
       {game.roomId && (
       <div className="text-white break-all">
