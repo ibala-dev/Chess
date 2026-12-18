@@ -10,7 +10,7 @@ const links = [
   { to: "/puzzles", label: "Puzzles", icon: Puzzle },
 ];
 
-export function Sidebar({ children }: { children?: ReactNode }) {
+export function Sidebar({ children, onPlay }: { children?: ReactNode; onPlay?: () => void }) {
   return (
     <nav aria-label="Main" className="flex flex-col gap-2 bg-[#262522] p-4 lg:min-h-screen lg:w-56">
       <NavLink to="/" aria-label="Home" className="mb-4">
@@ -21,6 +21,12 @@ export function Sidebar({ children }: { children?: ReactNode }) {
         <NavLink
           key={to}
           to={to}
+          onClick={(e) => {
+        if (to === "/game" && onPlay) {
+         e.preventDefault();
+          onPlay();
+         }
+          }}
           className={({ isActive }) =>
             `flex items-center gap-3 rounded px-3 py-2 font-semibold text-white hover:bg-white/10 ${
               isActive ? "bg-white/10" : ""
