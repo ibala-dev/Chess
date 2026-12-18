@@ -10,12 +10,11 @@ interface ButtonProps {
 export function Button({
   onClick,
   children,
-  color = "bg-[#CEAE82]",
   textColor = "text-white",
 }: ButtonProps) {
   return (
     <button
-      className={`w-full max-w-50 h-10 rounded-2xl ${color} ${textColor}`}
+      className={`w-full max-w-50 h-10 rounded-2xl ${textColor}`}
       onClick={onClick}
     >
       {children}
