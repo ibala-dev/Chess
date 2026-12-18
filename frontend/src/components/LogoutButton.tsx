@@ -10,7 +10,7 @@ export function LogoutButton() {
 
   return (
     <button onClick={logout} className="text-white hover:underline">
-      <h1 className="font-display font-bold text-3xl text-white">Logout
+      <h1 className="flex items-center gap-3 rounded px-3 py-2 text-xl font-semibold text-white hover:bg-white/10 ${">Logout
       </h1>
     </button>
   );
