@@ -1,5 +1,5 @@
 import './App.css';
-import { Route, Routes } from 'react-router-dom';
+import { Navigate, Route, Routes } from 'react-router-dom';
 import { SignedIn, RedirectToSignIn } from '@neondatabase/neon-js/auth/react';
 import { Landing } from './screens/Landing';
 import { Game } from './screens/Game';
@@ -9,13 +9,29 @@ import { Puzzles } from './screens/Puzzles';
 
 function App() {
   return (
-    <div className='min-h-screen bg-[#302e2b]'>
+    <div className="min-h-screen bg-[#302e2b]">
       <Routes>
         <Route path="/" element={<Landing />} />
-        <Route path="/game" element={<><SignedIn><Game /></SignedIn><RedirectToSignIn /></>} />
+        <Route
+          path="/game"
+          element={
+            <>
+              <SignedIn>
+                <Game />
+              </SignedIn>
+              <RedirectToSignIn />
+            </>
+          }
+        />
         <Route path="/auth/:pathname" element={<Auth />} />
         <Route path="/account/:pathname" element={<Account />} />
         <Route path="/puzzles" element={<Puzzles />} />
+
+        {/* Sidebar aliases */}
+        <Route path="/play" element={<Navigate to="/game" replace />} />
+        <Route path="/home" element={<Navigate to="/" replace />} />
+
+        <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </div>
   );
