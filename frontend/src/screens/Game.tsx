@@ -10,6 +10,8 @@ import { LogoutButton } from '../components/LogoutButton';
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import chesslogo from "../public/chesslogo.png";
+import { Image } from "../hooks/Image";
+import playIcon from "../public/playimage.png"
 const format = (ms: number) => {
   const s = Math.ceil(ms / 1000);
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
@@ -50,8 +52,12 @@ const handleShare = async () => {
   <PlayerProfile />
   {!game.color && (
   <div className="flex w-full flex-col gap-3">
-   <Button color="bg-[#10B981] hover:bg-[#059669] " onClick={() => setShowTimes(true)}>
+   <Button onClick={() => setShowTimes(true)}>
+    <div className="flex flex-row">
+       <Image src={playIcon} width="30%" height="40px" />
   {game.isWaiting ? "Waiting for opponent..." : "Play Online"}
+  
+   </div>
 </Button>
 
     {showTimes && !game.isWaiting && (
@@ -69,14 +75,14 @@ const handleShare = async () => {
       </>
     )}
 
-    <Button  color=  "bg-[#1A211E]" textColor="text-[#F8FAFC]"onClick={() => socket.send(JSON.stringify({ type: "create-room", minutes }))}>
+    <Button   color=  "bg-[#1A211E]" textColor="text-[#F8FAFC]"onClick={() => socket.send(JSON.stringify({ type: "create-room", minutes }))}>
       Play a friend
     </Button>
     {game.roomId && <Button onClick={handleShare}>Share Game</Button>}
   </div>
 )}
-<div className="flex flex-col items-start gap-3 lg:mt-auto">
-  <Link to="/puzzles" className="text-white hover:underline">Puzzles</Link>
+<div className="flex flex-col items-start gap-3 lg:mt-auto ">
+  <Link to="/puzzles" className="text-white hover:underline"><h1 className="font-display font-bold text-3xl text-white">Puzzles</h1></Link>
   <LogoutButton />
 </div>
 </nav>
