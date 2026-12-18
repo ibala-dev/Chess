@@ -88,14 +88,16 @@ const handleShare = async () => {
         )}
       </div>
     
-      <aside className="flex w-full max-w-lg flex-col gap-3 rounded-lg bg-[#262522] p-4 lg:w-80">
-        {game.winner && (
-          <GameOverBanner winner={game.winner} color={game.color} onNewGame={game.newGame} />
+        {game.color && (
+          <aside className="flex w-full max-w-lg flex-col gap-3 rounded-lg bg-[#262522] p-4 lg:w-80">
+            {game.winner && (
+              <GameOverBanner winner={game.winner} color={game.color} onNewGame={game.newGame} />
+            )}
+            {playing && <TurnStatus turn={game.turn} color={game.color} />}
+            <MoveHistory history={game.history} />
+            {playing && <Button onClick={game.resign}>Resign</Button>}
+          </aside>
         )}
-        {playing && <TurnStatus turn={game.turn} color={game.color} />}
- {game.color && <MoveHistory history={game.history} />}
-        {playing && <Button onClick={game.resign}>Resign</Button>}
-</aside>
       </main>
           
     </div>
