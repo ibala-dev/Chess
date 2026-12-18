@@ -50,9 +50,9 @@ const handleShare = async () => {
   <PlayerProfile />
   {!game.color && (
   <div className="flex w-full flex-col gap-3">
-    <Button onClick={() => setShowTimes(true)}>
-      {game.isWaiting ? "Waiting for opponent..." : "Play Online"}
-    </Button>
+   <Button color="bg-[#10B981] hover:bg-[#059669] " onClick={() => setShowTimes(true)}>
+  {game.isWaiting ? "Waiting for opponent..." : "Play Online"}
+</Button>
 
     {showTimes && !game.isWaiting && (
       <>
@@ -65,11 +65,11 @@ const handleShare = async () => {
           <option value={15}>15 minutes</option>
           <option value={30}>30 minutes</option>
         </select>
-        <Button onClick={() => game.play(minutes)}>Start</Button>
+        <Button onClick={() => game.play()}>Start</Button>
       </>
     )}
 
-    <Button onClick={() => socket.send(JSON.stringify({ type: "create-room", minutes }))}>
+    <Button  color=  "bg-[#1A211E]" textColor="text-[#F8FAFC]"onClick={() => socket.send(JSON.stringify({ type: "create-room", minutes }))}>
       Play a friend
     </Button>
     {game.roomId && <Button onClick={handleShare}>Share Game</Button>}
