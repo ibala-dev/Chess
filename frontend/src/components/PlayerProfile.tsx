@@ -8,7 +8,7 @@ export function PlayerProfile() {
   const displayName = name || email.split('@')[0];
 
   return (
-    <div className="flex  items-center  text-white">
+    <div className="flex gap-2 items-center  text-white">
       {image ? (
         <img src={image} alt="" className="h-10 w-10 rounded object-cover" />
       ) : (
