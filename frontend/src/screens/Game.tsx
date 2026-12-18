@@ -49,12 +49,11 @@ const handleShare = async () => {
         
        <nav className="flex flex-col gap-4 bg-[#262522] p-4 lg:w-52">
   <img src={chesslogo} alt="Chess" className="w-32" />
-  <PlayerProfile />
   {!game.color && (
   <div className="flex w-full flex-col gap-3">
    <Button onClick={() => setShowTimes(true)}>
     <div className="flex flex-row">
-       <Image src={playIcon} width="30%" height="40px" />
+       <Image src={playIcon} width="120px" height="120px" />
   {game.isWaiting ? "Waiting for opponent..." : "Play Online"}
   
    </div>
@@ -82,7 +81,9 @@ const handleShare = async () => {
   </div>
 )}
 <div className="flex flex-col items-start gap-3 lg:mt-auto ">
-  <Link to="/puzzles" className="text-white hover:underline"><h1 className="font-display font-bold text-3xl text-white">Puzzles</h1></Link>
+  
+    <PlayerProfile />
+     <Link to="/puzzles" className="text-white hover:underline"><h1 className="font-display font-bold text-3xl text-white">Puzzles</h1></Link>
   <LogoutButton />
 </div>
 </nav>
