@@ -14,6 +14,7 @@ const format = (ms: number) => {
 
 export function Game() {
 const [minutes, setMinutes] = useState(10);
+const [showTimes, setShowTimes] = useState(false);
 const handleShare = async () => {
   const roomLink = `${window.location.origin}${window.location.pathname}?room=${game.roomId}`;
 
@@ -41,8 +42,8 @@ const handleShare = async () => {
     return (
       <div className="flex min-h-screen flex-col lg:flex-row">
         
-<Sidebar>
-  {!game.color && (
+<Sidebar onPlay={() => setShowTimes((open) => !open)}>
+ {!game.color && (showTimes || game.isWaiting) && (
     <div className="flex w-full flex-col gap-3">
      <select
   value={minutes}
@@ -63,7 +64,7 @@ const handleShare = async () => {
     </div>
   )}
 </Sidebar>
-        <main className="flex flex-1 flex-col items-center justify-center gap-4 p-3 lg:flex-row lg:items-stretch">
+        <main onClick={() => setShowTimes(false)} className="flex flex-1 flex-col items-center justify-center gap-4 p-3 lg:flex-row lg:items-stretch">
         <div className="flex w-full max-w-[calc(100dvh-8rem)] flex-col justify-center gap-2">
         {game.color && (
           <div className="text-white">Opponent: {format(game.color.charAt(0) === "b" ? game.whiteTime : game.blackTime)}</div>
