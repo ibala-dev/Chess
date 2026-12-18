@@ -14,7 +14,6 @@ const format = (ms: number) => {
 
 export function Game() {
 const [minutes, setMinutes] = useState(10);
-const [showTimes, setShowTimes] = useState(false);
 const handleShare = async () => {
   const roomLink = `${window.location.origin}${window.location.pathname}?room=${game.roomId}`;
 
@@ -45,25 +44,18 @@ const handleShare = async () => {
 <Sidebar>
   {!game.color && (
     <div className="flex w-full flex-col gap-3">
-      <Button onClick={() => setShowTimes(true)}>
-        {game.isWaiting ? "Waiting for opponent..." : "Play Online"}
-      </Button>
-
-      {showTimes && !game.isWaiting && (
-        <>
-          <select
-            value={minutes}
-            onChange={(e) => setMinutes(Number(e.target.value))}
-            className="w-full rounded bg-stone-700 p-3 text-white"
-          >
-            <option value={10}>10 minutes</option>
-            <option value={15}>15 minutes</option>
-            <option value={30}>30 minutes</option>
-          </select>
-          <Button onClick={() => game.play(minutes)}>Start</Button>
-        </>
-      )}
-
+     <select
+  value={minutes}
+  onChange={(e) => setMinutes(Number(e.target.value))}
+  className="w-full rounded bg-stone-700 p-3 text-white"
+>
+  <option value={10}>10 minutes</option>
+  <option value={15}>15 minutes</option>
+  <option value={30}>30 minutes</option>
+</select>
+<Button onClick={() => game.play(minutes)}>
+  {game.isWaiting ? "Waiting for opponent..." : "Start"}
+</Button>
       <Button onClick={() => socket.send(JSON.stringify({ type: "create-room", minutes }))}>
         Play a friend
       </Button>
