@@ -91,7 +91,7 @@ const handleShare = async () => {
             )}
             {playing && <TurnStatus turn={game.turn} color={game.color} />}
             <MoveHistory history={game.history} />
-            {playing && <Button onClick={game.resign}>Resign</Button>}
+            {playing && <Button variant="danger" onClick={game.resign}>Resign</Button>}
           </aside>
         )}
       </main>
