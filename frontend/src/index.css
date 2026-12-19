@@ -26,6 +26,8 @@
   }
 }
 
+/* ---------- sign in / sign up ---------- */
+
 .auth-theme {
   --neon-background: #181818;
   --neon-foreground: #F2FFF8;
@@ -54,4 +56,145 @@
 
 .auth-glow {
   box-shadow: 0 0 40px rgba(10, 223, 237, 0.18);
+}
+
+/* ---------- page shell: sidebar + content ---------- */
+
+.app-shell {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+.app-main {
+  flex: 1;
+  min-width: 0;
+}
+
+/* ---------- sidebar ---------- */
+
+.sidebar { background: #262522; }
+
+.sidebar-inner {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem;
+}
+.sidebar-logo img { width: 2.5rem; }
+.sidebar-label { display: none; }
+.sidebar-bottom { display: none; }
+.sidebar-menu { position: absolute; left: 0; top: 100%; margin-top: 0.5rem; }
+
+/* ---------- play against the bot ---------- */
+
+.bot-layout {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.75rem;
+}
+.bot-board {
+  display: flex;
+  width: 100%;
+  max-width: calc(100dvh - 8rem);
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.5rem;
+}
+.bot-panel {
+  display: flex;
+  width: 100%;
+  max-width: 24rem;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 1rem;
+  border: 1px solid #285858;
+  border-radius: 0.75rem;
+  background: #1f1f1f;
+  box-shadow: 0 0 30px rgba(10, 223, 237, 0.12);
+  color: #f2fff8;
+}
+.bot-status { font-size: 1.1rem; font-weight: 700; color: #01c353; }
+.bot-label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  font-size: 0.85rem;
+  color: #9db8b8;
+}
+.bot-select {
+  width: 100%;
+  padding: 0.65rem 0.75rem;
+  border: 1px solid #285858;
+  border-radius: 0.5rem;
+  background: #243838;
+  color: #f2fff8;
+  font-size: 1rem;
+}
+.bot-select:focus { outline: 2px solid #0adfed; outline-offset: 1px; }
+.bot-btn {
+  width: 100%;
+  height: 2.6rem;
+  border: 0;
+  border-radius: 0.75rem;
+  background: #01c353;
+  color: #07130c;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.bot-btn:hover { background: #0fd962; }
+.bot-btn-danger { background: #dc2626; color: #fff; }
+.bot-btn-danger:hover { background: #ef4444; }
+
+/* ---------- breakpoints ---------- */
+
+@media (min-width: 768px) {
+  .sidebar-label { display: inline; }
+}
+
+@media (min-width: 1024px) {
+  .app-shell { flex-direction: row; }
+
+  .sidebar { width: 14rem; flex-shrink: 0; }
+  .sidebar-inner {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 14rem;
+    height: 100vh;
+    flex-direction: column;
+    align-items: stretch;
+    padding: 1rem;
+  }
+  .sidebar-logo { margin-bottom: 1rem; }
+  .sidebar-logo img { width: 8rem; }
+  .sidebar-bottom {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    margin-top: auto;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    padding-top: 1rem;
+  }
+  .sidebar-menu { left: 100%; top: 0; margin: 0 0 0 0.5rem; }
+
+  .bot-layout {
+    flex-direction: row;
+    justify-content: center;
+    align-items: flex-start;
+    gap: 1.5rem;
+  }
+  .bot-board {
+    order: 1;
+    flex: 0 1 calc(100dvh - 8rem);
+    max-width: none;
+  }
+  .bot-panel {
+    order: 2;
+    flex: 0 0 16rem;
+    margin-top: 3.5rem;
+  }
 }
