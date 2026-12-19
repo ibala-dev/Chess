@@ -5,7 +5,7 @@ import { NeonAuthUIProvider } from '@neondatabase/neon-js/auth/react';
 import { authClient } from './lib/neon';
 import App from './App.tsx';
 import './index.css';
-
+import '@neondatabase/neon-js/ui/css'; 
 function Providers({ children }: { children: ReactNode }) {
   const navigate = useNavigate();
   return (
