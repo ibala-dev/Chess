@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { NavLink } from "react-router-dom";
-import { Gamepad2, Puzzle } from "lucide-react";
+import { Gamepad2, Puzzle, BotIcon } from "lucide-react";
 import chesslogo from "../public/chesslogo.png";
 import { PlayerProfile } from "./PlayerProfile";
 import { LogoutButton } from "./LogoutButton";
@@ -8,6 +8,7 @@ import { LogoutButton } from "./LogoutButton";
 const links = [
   { to: "/game", label: "Play", icon: Gamepad2 },
   { to: "/puzzles", label: "Puzzles", icon: Puzzle },
+  { to: "/bot", label: "Play Bot", icon: BotIcon },
 ];
 
 export function Sidebar({ children, onPlay }: { children?: ReactNode; onPlay?: () => void }) {
@@ -18,6 +19,7 @@ export function Sidebar({ children, onPlay }: { children?: ReactNode; onPlay?: (
       </NavLink>
 
       {links.map(({ to, label, icon: Icon }) => (
+        
         <NavLink
           key={to}
           to={to}
