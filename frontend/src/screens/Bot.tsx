@@ -6,9 +6,9 @@ import { Sidebar } from "../components/Sidebar";
 import { authClient } from '../lib/neon';
 const ENGINE_PATH = "/stockfish/stockfish-19-lite-single.js";
 const LEVELS = {
-  easy: { label: "Easy", skill: 1, depth: 2 },
-  medium: { label: "Medium", skill: 8, depth: 8 },
-  hard: { label: "Hard", skill: 16, depth: 12 },
+  easy: { label: "Easy", skill: 0, time: 100 },
+  medium: { label: "Medium", skill: 10, time: 500 },
+  hard: { label: "Hard", skill: 20, time: 1500 },
 } as const;
 
 type Level = keyof typeof LEVELS;
@@ -23,6 +23,8 @@ export function Bot() {
   const [engineReady, setEngineReady] = useState(false);
   const [thinking, setThinking] = useState(false);
   const [resigned, setResigned] = useState(false);
+  const [started, setStarted] = useState(false);
+  const [closed, setClosed] = useState(false);
 
   const engine = useRef<Worker | null>(null);
   const asked = useRef<string | null>(null); 
@@ -30,6 +32,7 @@ export function Bot() {
   const chess = new Chess(fen);
   const over = chess.isGameOver() || resigned;
   const botTurn = chess.turn() !== playerColor;
+  const showSetup = !started || over;
   useEffect(() => {
     const worker = new Worker(ENGINE_PATH);
     engine.current = worker;
@@ -73,19 +76,18 @@ export function Bot() {
     if (!engineReady) return;
     engine.current?.postMessage(`setoption name Skill Level value ${LEVELS[level].skill}`);
   }, [level, engineReady]);
-  useEffect(() => {
-    if (!engineReady || over || !botTurn || asked.current) return;
+useEffect(() => {
+  if (!engineReady || !started || over || !botTurn) return;
+  setThinking(true);
+  const timer = setTimeout(() => {
     asked.current = fen;
-    setThinking(true);
-    const timer = setTimeout(() => {
-      engine.current?.postMessage(`position fen ${fen}`);
-      engine.current?.postMessage(`go depth ${LEVELS[level].depth}`);
-    }, 400);
-    return () => clearTimeout(timer);
-  }, [fen, engineReady, over, botTurn, level]);
-
+    engine.current?.postMessage(`position fen ${fen}`);
+    engine.current?.postMessage(`go movetime ${LEVELS[level].time}`);
+  }, 400);
+  return () => clearTimeout(timer);
+}, [fen, engineReady, started, over, botTurn, level]);
   const onMove = ({ from, to, promotion }: { from: string; to: string; promotion?: string }) => {
-    if (over || botTurn || thinking) return;
+    if (!started || over || botTurn || thinking) return;
     try {
       const next = new Chess(fen);
       const done = next.move({ from, to, promotion });
@@ -95,17 +97,19 @@ export function Bot() {
     }
   };
 
-  const newGame = () => {
+  const startGame = () => {
     engine.current?.postMessage("stop");
     asked.current = null;
     setThinking(false);
     setResigned(false);
     setLast(null);
     setFen(new Chess().fen());
+    setStarted(true);
   };
 
   let status = "Your move";
   if (!engineReady) status = "Loading bot...";
+  else if (!started) status = "Choose a level and colour";
   else if (resigned) status = "You resigned. Bot wins.";
   else if (chess.isCheckmate()) status = chess.turn() === playerColor ? "Checkmate. Bot wins." : "Checkmate. You win!";
   else if (chess.isDraw()) status = "Draw.";
@@ -119,7 +123,7 @@ export function Bot() {
       <Sidebar />
       <main className="flex flex-1 flex-col items-center justify-center gap-4 p-3 lg:flex-row lg:items-stretch">
         <div className="flex w-full max-w-[calc(100dvh-8rem)] flex-col justify-center gap-2">
-          <div className="text-white text-2xl font-bold">{top}</div>
+          <div className="text-white text-2xl font-bold pb-5">{top}</div>
           <ChessBoard
             board={chess.board()}
             fen={fen}
@@ -127,44 +131,62 @@ export function Bot() {
             myColor={playerColor}
             onMove={onMove}
           />
-          <div className="text-white text-2xl font-bold">{bottom}</div>
+          <div className="text-white text-2xl font-bold pt-5">{bottom}</div>
         </div>
 
         <aside className="flex w-full max-w-lg flex-col gap-3 rounded-lg bg-[#262522] p-4 lg:w-72">
           <p className="text-lg font-semibold text-white">{status}</p>
 
-          <label className="text-sm text-stone-300">
-            Level
-            <select
-              value={level}
-              onChange={(e) => setLevel(e.target.value as Level)}
-              className="mt-1 w-full rounded bg-stone-700 p-3 text-white"
-            >
-              {Object.entries(LEVELS).map(([key, { label }]) => (
-                <option key={key} value={key}>{label}</option>
-              ))}
-            </select>
-          </label>
+          {showSetup && (
+            <>
+              <label className="text-sm text-stone-300">
+                Level
+                <select
+                  value={level}
+                  onChange={(e) => setLevel(e.target.value as Level)}
+                  className="mt-1 w-full rounded bg-stone-700 p-3 text-white"
+                >
+                  {Object.entries(LEVELS).map(([key, { label }]) => (
+                    <option key={key} value={key}>{label}</option>
+                  ))}
+                </select>
+              </label>
 
-          <label className="text-sm text-stone-300">
-            Play as
-            <select
-              value={playerColor}
-              onChange={(e) => {
-                setPlayerColor(e.target.value as "w" | "b");
-                newGame();
-              }}
-              className="mt-1 w-full rounded bg-stone-700 p-3 text-white"
-            >
-              <option value="w">White</option>
-              <option value="b">Black</option>
-            </select>
-          </label>
+              <label className="text-sm text-stone-300">
+                Play as
+                <select
+                  value={playerColor}
+                  onChange={(e) => setPlayerColor(e.target.value as "w" | "b")}
+                  className="mt-1 w-full rounded bg-stone-700 p-3 text-white"
+                >
+                  <option value="w">White</option>
+                  <option value="b">Black</option>
+                </select>
+              </label>
 
-          <Button onClick={newGame}>New game</Button>
-          {!over && <Button color="bg-red-600 hover:bg-red-700" onClick={() => setResigned(true)}>Resign</Button>}
+              <Button onClick={startGame}>{started ? "Play again" : "Start game"}</Button>
+            </>
+          )}
+
+          {!showSetup && (
+           <div className="text-[#10B981]">
+             <Button color="bg-red-600 hover:bg-red-700" onClick={() => setResigned(true)}>Resign
+  </Button>
+</div>
+          )}
         </aside>
       </main>
+      {started && over && !closed && (
+  <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4">
+    <div className="flex w-full max-w-sm flex-col items-center gap-5 rounded-2xl border border-[#1FE0FF]/40 bg-[#161616] p-8 text-center shadow-[0_0_40px_rgba(31,224,255,0.25)]">
+      <h2 className="text-3xl font-black text-[#22D65B]">{status}</h2>
+      <Button onClick={startGame}>Play again</Button>
+      <Button color="bg-[#24605A] hover:bg-[#2E7A72]" onClick={() => setClosed(true)}>
+        View board
+      </Button>
+    </div>
+  </div>
+)}
     </div>
   );
 }
