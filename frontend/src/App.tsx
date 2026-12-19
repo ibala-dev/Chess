@@ -6,7 +6,7 @@ import { Game } from './screens/Game';
 import { Auth } from './pages/auth';
 import { Account } from './pages/account';
 import { Puzzles } from './screens/Puzzles';
-
+import { Bot } from './screens/Bot';
 function App() {
   return (
     <div className="min-h-screen bg-[#302e2b]">
@@ -26,8 +26,8 @@ function App() {
         <Route path="/auth/:pathname" element={<Auth />} />
         <Route path="/account/:pathname" element={<Account />} />
         <Route path="/puzzles" element={<Puzzles />} />
+        <Route path="/bot" element={<Bot />} />
 
-        {/* Sidebar aliases */}
         <Route path="/play" element={<Navigate to="/game" replace />} />
         <Route path="/home" element={<Navigate to="/" replace />} />
 
