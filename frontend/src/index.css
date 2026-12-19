@@ -15,6 +15,21 @@
   body {
     @apply bg-charcoal text-zinc-100 font-sans antialiased;
   }
+  @layer components {
+  .btn {
+    width: 100%;
+    max-width: 12.5rem;
+    height: 2.5rem;
+    border: 0;
+    border-radius: 1rem;
+    background: #01c353;
+    color: #07130c;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  .btn:hover { background: #0fd962; }
+}
 
   h1 {
     font-family: var(--font-display);
