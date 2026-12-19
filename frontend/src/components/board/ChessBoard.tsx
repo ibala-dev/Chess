@@ -64,16 +64,14 @@ export const ChessBoard = ({ board, onMove: sendMove, myColor, fen, lastMove }: 
                   key={name}
                   onClick={() => handleClick(name, square?.color)}
                   className={`relative flex aspect-square items-center justify-center cursor-pointer ${
-                    isCheck
-                   ? "bg-red-500 text-white"
-                    : isLast
-                   ? "bg-[#f5f682] text-[#739552]"
-                    :isLast
-                      ? "bg-[#f5f682] text-[#739552]"
-                      : dark
-                        ? "bg-[#739552] text-[#ebecd0]"
-                        : "bg-[#ebecd0] text-[#739552]"
-                  } ${from === name ? "ring-4 ring-inset ring-yellow-300" : ""}`}
+                                             isCheck
+                          ? "bg-red-500 text-white"
+                      : isLast
+              ? "bg-[#6FF29B] text-[#1F6F6A]"
+                   : dark
+                    ? "bg-[#1F6F6A] text-[#CFF5E4]"
+                   : "bg-[#CFF5E4] text-[#1F6F6A]"
+                  } ${from === name ? "ring-4 ring-inset ring-[#1FE0FF]" : ""}`}
                 >
                   {square && (
                     <span
