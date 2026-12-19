@@ -42,28 +42,31 @@ const handleShare = async () => {
     return (
       <div className="flex min-h-screen flex-col lg:flex-row">
         
-<Sidebar onPlay={() => setShowTimes((open) => !open)}>
- {!game.color && (showTimes || game.isWaiting) && (
-    <div className="flex w-full flex-col gap-3">
-     <select
-  value={minutes}
-  onChange={(e) => setMinutes(Number(e.target.value))}
-  className="w-full rounded bg-stone-700 p-3 text-white"
->
-  <option value={10}>10 minutes</option>
-  <option value={15}>15 minutes</option>
-  <option value={30}>30 minutes</option>
-</select>
-<Button onClick={() => game.play(minutes)}>
-  {game.isWaiting ? "Waiting for opponent..." : "Start"}
-</Button>
-      <Button onClick={() => socket.send(JSON.stringify({ type: "create-room", minutes }))}>
-        Play a friend
-      </Button>
-      {game.roomId && <Button onClick={handleShare}>Share Game</Button>}
-    </div>
-  )}
-</Sidebar>
+<Sidebar
+  onPlay={() => setShowTimes((open) => !open)}
+  playMenu={
+    !game.color && (showTimes || game.isWaiting) ? (
+      <div className="flex w-full flex-col gap-3 py-2">
+        <select
+          value={minutes}
+          onChange={(e) => setMinutes(Number(e.target.value))}
+          className="w-full rounded bg-stone-700 p-3 text-white"
+        >
+          <option value={10}>10 minutes</option>
+          <option value={15}>15 minutes</option>
+          <option value={30}>30 minutes</option>
+        </select>
+        <Button onClick={() => game.play(minutes)}>
+          {game.isWaiting ? "Waiting for opponent..." : "Start"}
+        </Button>
+        <Button onClick={() => socket.send(JSON.stringify({ type: "create-room", minutes }))}>
+          Play a friend
+        </Button>
+        {game.roomId && <Button onClick={handleShare}>Share Game</Button>}
+      </div>
+    ) : null
+  }
+/>
         <main onClick={() => setShowTimes(false)} className="flex flex-1 flex-col items-center justify-center gap-4 p-3 lg:flex-row lg:items-stretch">
         <div className="flex w-full max-w-[calc(100dvh-8rem)] flex-col justify-center gap-2">
         {game.color && (
