@@ -25,3 +25,33 @@
     color: #ffffff;
   }
 }
+
+.auth-theme {
+  --neon-background: #181818;
+  --neon-foreground: #F2FFF8;
+  --neon-card: #1F1F1F;
+  --neon-card-foreground: #F2FFF8;
+  --neon-primary: #01C353;
+  --neon-primary-foreground: #07130C;
+  --neon-muted: #243838;
+  --neon-muted-foreground: #9DB8B8;
+  --neon-border: #285858;
+  --neon-input: #285858;
+  --neon-ring: #0ADFED;
+
+  --background: #181818;
+  --foreground: #F2FFF8;
+  --card: #1F1F1F;
+  --card-foreground: #F2FFF8;
+  --primary: #01C353;
+  --primary-foreground: #07130C;
+  --muted: #243838;
+  --muted-foreground: #9DB8B8;
+  --border: #285858;
+  --input: #285858;
+  --ring: #0ADFED;
+}
+
+.auth-glow {
+  box-shadow: 0 0 40px rgba(10, 223, 237, 0.18);
+}
