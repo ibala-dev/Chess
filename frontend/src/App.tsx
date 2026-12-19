@@ -8,6 +8,7 @@ import { Account } from './pages/account';
 import { Puzzles } from './screens/Puzzles';
 import { Bot } from './screens/Bot';
 import { SignedOut } from '@neondatabase/neon-js/auth/react';
+import { Learn, Lesson } from './screens/Learn';
 function App() {
   return (
     <div className="min-h-screen bg-[#302e2b]">
@@ -41,11 +42,11 @@ function App() {
         <Route path="/puzzles" element={<Puzzles />} />
         <Route path="/bot" element={<Bot />} />
 
-        {/* Sidebar aliases */}
         <Route path="/play" element={<Navigate to="/game" replace />} />
         <Route path="/home" element={<Navigate to="/" replace />} />
-
         <Route path="*" element={<Navigate to="/" replace />} />
+        <Route path="/learn" element={<Learn />} />
+      <Route path="/learn/:id" element={<Lesson />} />
       </Routes>
     </div>
   );
