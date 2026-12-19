@@ -3,7 +3,7 @@ import { Chess } from "chess.js";
 import { ChessBoard } from "../components/board/ChessBoard";
 import { Button } from "../components/Button";
 import { Sidebar } from "../components/Sidebar";
-
+import { authClient } from '../lib/neon';
 const ENGINE_PATH = "/stockfish/stockfish-19-lite-single.js";
 const LEVELS = {
   easy: { label: "Easy", skill: 1, depth: 2 },
@@ -14,6 +14,8 @@ const LEVELS = {
 type Level = keyof typeof LEVELS;
 
 export function Bot() {
+  const { data: session} = authClient.useSession();
+   const displayName = session?.user?.name ||  session?.user?.email?.split("@")[0] || "Guest";
   const [fen, setFen] = useState(new Chess().fen());
   const [last, setLast] = useState<{ from: string; to: string } | null>(null);
   const [level, setLevel] = useState<Level>("medium");
@@ -109,8 +111,8 @@ export function Bot() {
   else if (chess.isDraw()) status = "Draw.";
   else if (botTurn) status = "Bot is thinking...";
 
-  const top = playerColor === "w" ? "Bot" : "You";
-  const bottom = playerColor === "w" ? "You" : "Bot";
+  const top = playerColor === "w" ? "Bot" : displayName;
+  const bottom = playerColor === "w" ? displayName : "Bot";
 
   return (
     <div className="flex min-h-screen flex-col lg:flex-row">
