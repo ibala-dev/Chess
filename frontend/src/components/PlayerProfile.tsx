@@ -16,7 +16,9 @@ export function PlayerProfile() {
           {displayName[0].toUpperCase()}
         </div>
       )}
+      <div className="text-white text-2xl font-bold">
       <span className="font-semibold">{displayName}</span>
+      </div>
     </div>
   );
 }
