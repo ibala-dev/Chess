@@ -119,7 +119,7 @@ export function Bot() {
       <Sidebar />
       <main className="flex flex-1 flex-col items-center justify-center gap-4 p-3 lg:flex-row lg:items-stretch">
         <div className="flex w-full max-w-[calc(100dvh-8rem)] flex-col justify-center gap-2">
-          <div className="text-white">{top}</div>
+          <div className="text-white text-2xl font-bold">{top}</div>
           <ChessBoard
             board={chess.board()}
             fen={fen}
@@ -127,7 +127,7 @@ export function Bot() {
             myColor={playerColor}
             onMove={onMove}
           />
-          <div className="text-white">{bottom}</div>
+          <div className="text-white text-2xl font-bold">{bottom}</div>
         </div>
 
         <aside className="flex w-full max-w-lg flex-col gap-3 rounded-lg bg-[#262522] p-4 lg:w-72">
