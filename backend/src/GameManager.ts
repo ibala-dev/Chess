@@ -24,7 +24,7 @@ export class GameManager {
         this.names.delete(socket);
         return;
     }
-    this.leaveTimers.set(socket, setTimeout(() => this.forfeit(socket), 30000));
+    this.leaveTimers.set(socket, setTimeout(() => this.forfeit(socket, "abandoned"), 30000));
 }
 
     private rejoin(socket: WebSocket) {
@@ -108,10 +108,10 @@ export class GameManager {
         
     }
 
-    private forfeit(socket: WebSocket) {
+    private forfeit(socket: WebSocket, reason = "resignation") {
         const game = this.findGame(socket);
         if (!game) return;
-        game.forfeit(socket);
+        game.forfeit(socket, reason);
         this.remove(game);
         const old = this.findGame(socket);
         if (old?.isOver()) this.remove(old);
