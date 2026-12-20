@@ -30,7 +30,7 @@ export class Game {
         public player2: WebSocket,
         private whiteName: string,
         private blackName: string,
-        private minutes = 10,.
+        private minutes = 10,
         private whitePlayerId?: string,
         private blackPlayerId?: string,
         public readonly gameId: string = randomUUID()
