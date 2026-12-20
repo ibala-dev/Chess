@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Chess } from "chess.js";
 import { GAME_OVER, INIT_GAME, MOVE, RESIGN } from "../messages";
-
+import { playSound, soundForMove } from "../lib/sound";
 export function useChessGame(socket: WebSocket | null) {
   const chessRef = useRef(new Chess());
   const [fen, setFen] = useState(() => new Chess().fen());
@@ -45,13 +45,14 @@ export function useChessGame(socket: WebSocket | null) {
         setBlackName(data.blackName ?? "");
       }
       if (type === "room-created") setRoomId(data.roomId);
-      if (type === MOVE) {
-        chessRef.current.move(data);
-        setLastMove(message.payload);
-        sync();
-        setWhiteTime(message.payload.whiteTime);
-        setBlackTime(message.payload.blackTime);
-      }
+            if (type === MOVE) {
+          const played = chessRef.current.move(data);
+          setLastMove(message.payload);
+          sync();
+          setWhiteTime(message.payload.whiteTime);
+          setBlackTime(message.payload.blackTime);
+          playSound(soundForMove(played));
+        }
       if (type === "reconnect") {
         reset();
         data.moves.forEach((m: string) => chessRef.current.move(m));
@@ -63,8 +64,11 @@ export function useChessGame(socket: WebSocket | null) {
         setBlackTime(data.blackTime);
         setWhiteName(data.whiteName ?? "");
         setBlackName(data.blackName ?? "");
+            }
+      if (type === GAME_OVER) {
+        setWinner(data.winner);
+        playSound("gameover");
       }
-      if (type === GAME_OVER) setWinner(data.winner);
     };
           const rejoin = () => {
   socket.send(JSON.stringify({ type: "rejoin" }));
@@ -90,9 +94,11 @@ export function useChessGame(socket: WebSocket | null) {
     return true;
   };
 
-  const play = (minutes?: number) => {
-    if (!isWaiting && send(INIT_GAME)) setIsWaiting(true);
-  };
+const play = (minutes = 10) => {
+  if (isWaiting || socket?.readyState !== WebSocket.OPEN) return;
+  socket.send(JSON.stringify({ type: INIT_GAME, payload: { minutes } }));
+  setIsWaiting(true);
+};
 
   const newGame = () => {
     if (!send(INIT_GAME)) return;
