@@ -15,6 +15,14 @@
   body {
     @apply bg-charcoal text-zinc-100 font-sans antialiased;
   }
+  select {
+  color-scheme: dark;
+}
+
+select option {
+  background: #243838;
+  color: #f2fff8;
+}
   @layer components {
   .btn {
     width: 100%;
