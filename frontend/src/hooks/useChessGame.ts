@@ -95,9 +95,11 @@ export function useChessGame(socket: WebSocket | null) {
     return true;
   };
 
-  const play = (minutes?: number) => {
-    if (!isWaiting && send(INIT_GAME)) setIsWaiting(true);
-  };
+const play = (minutes = 10) => {
+  if (isWaiting || socket?.readyState !== WebSocket.OPEN) return;
+  socket.send(JSON.stringify({ type: INIT_GAME, payload: { minutes } }));
+  setIsWaiting(true);
+};
 
   const newGame = () => {
     if (!send(INIT_GAME)) return;
