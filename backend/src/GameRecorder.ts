@@ -1,27 +1,38 @@
-import { PrismaClient } from "@prisma/client";
+import { prisma } from "./utils/db.js";
 
-const prisma = new PrismaClient();
-
-// Saves one game to the database, one write at a time and in order
 export class GameRecorder {
-    private dbId = 0;
-    private queue: Promise<unknown> = Promise.resolve();
+    private queue: Promise<void> = Promise.resolve();
 
-    constructor() {
+    constructor(private readonly gameId: string) {
         this.save(async () => {
-            this.dbId = (await prisma.game.create({ data: {} })).id;
+            await prisma.game.upsert({
+                where: { id: this.gameId },
+                update: {},
+                create: { id: this.gameId }
+            });
         });
     }
 
     move(number: number, san: string) {
-        this.save(() => prisma.move.create({ data: { gameId: this.dbId, number, san } }));
+        this.save(async () => {
+            await prisma.move.createMany({
+                data: [{ gameId: this.gameId, number, san }],
+                skipDuplicates: true
+            });
+        });
     }
 
-    result(result: string) {
-        this.save(() => prisma.game.update({ where: { id: this.dbId }, data: { result } }));
+    result(result: string, pgn: string) {
+        this.save(async () => {
+            await prisma.game.update({
+                where: { id: this.gameId },
+                data: { result, pgn }
+            });
+        });
     }
-
-    private save(task: () => Promise<unknown>) {
-        this.queue = this.queue.then(task).catch(console.error);
+    private save(task: () => Promise<void>) {
+        this.queue = this.queue
+            .then(task)
+            .catch((err) => console.error(`GameRecorder failed for ${this.gameId}`, err));
     }
 }
