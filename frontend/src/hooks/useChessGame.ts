@@ -13,6 +13,8 @@ export function useChessGame(socket: WebSocket | null) {
   const [whiteTime, setWhiteTime] = useState(0);
   const [blackTime, setBlackTime] = useState(0);
   const [roomId, setRoomId] = useState("");
+  const [whiteName, setWhiteName] = useState("");
+  const [blackName, setBlackName] = useState("");
   const sync = () => {
     setFen(chessRef.current.fen());
     setHistory(chessRef.current.history());
@@ -39,6 +41,8 @@ export function useChessGame(socket: WebSocket | null) {
         setLastMove(null);
         setWhiteTime(data.whiteTime);
         setBlackTime(data.blackTime);
+        setWhiteName(data.whiteName ?? "");
+        setBlackName(data.blackName ?? "");
       }
       if (type === "room-created") setRoomId(data.roomId);
       if (type === MOVE) {
@@ -57,6 +61,8 @@ export function useChessGame(socket: WebSocket | null) {
         setLastMove(chessRef.current.history({ verbose: true }).at(-1) ?? null);
         setWhiteTime(data.whiteTime);
         setBlackTime(data.blackTime);
+        setWhiteName(data.whiteName ?? "");
+        setBlackName(data.blackName ?? "");
       }
       if (type === GAME_OVER) setWinner(data.winner);
     };
@@ -84,7 +90,7 @@ export function useChessGame(socket: WebSocket | null) {
     return true;
   };
 
-  const play = () => {
+  const play = (minutes?: number) => {
     if (!isWaiting && send(INIT_GAME)) setIsWaiting(true);
   };
 
@@ -92,6 +98,8 @@ export function useChessGame(socket: WebSocket | null) {
     if (!send(INIT_GAME)) return;
     reset();
     setColor("");
+    setWhiteName("");
+    setBlackName("");
     setIsWaiting(true);
   };
 
@@ -106,6 +114,10 @@ useEffect(() => {
   }, 1000);
   return () => clearInterval(id);
 }, [color, turn, winner]);
+
+  const myName = color === "white" ? whiteName : blackName;
+  const opponentName = color === "white" ? blackName : whiteName;
+
   return {
     fen,
     board: position.board(),
@@ -120,6 +132,8 @@ useEffect(() => {
     lastMove,
     whiteTime,
     blackTime,
-    roomId
+    roomId,
+    myName,
+    opponentName,
   };
 }
