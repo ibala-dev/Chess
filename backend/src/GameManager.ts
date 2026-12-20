@@ -7,18 +7,21 @@ export class GameManager {
     private playerIds = new Map<WebSocket, string>();
     private leaveTimers = new Map<WebSocket, ReturnType<typeof setTimeout>>();
     private rooms = new Map<string, WebSocket>();   
-    
+    private names = new Map<WebSocket, string>();
 
-   addUser(socket: WebSocket, playerId: string) {
+    addUser(socket: WebSocket, playerId: string, name: string) {
     this.playerIds.set(socket, playerId);
-        socket.on("error", (err) => console.log("socket error", err));
-        socket.on("message", (data) => this.handleMessage(socket, data.toString()));
-    }
+    this.names.set(socket, name);
+    console.log("player connected:", name);
+    socket.on("error", (err) => console.log("socket error", err));
+    socket.on("message", (data) => this.handleMessage(socket, data.toString()));
+}
 
    removeUser(socket: WebSocket) {
     if (this.pendingUser === socket) this.pendingUser = null;
     if (!this.findGame(socket)) {
         this.playerIds.delete(socket);
+        this.names.delete(socket);
         return;
     }
     this.leaveTimers.set(socket, setTimeout(() => this.forfeit(socket), 30000));
@@ -36,6 +39,7 @@ export class GameManager {
         clearTimeout(this.leaveTimers.get(old));
         this.leaveTimers.delete(old);
         this.playerIds.delete(old);
+        this.names.delete(old);
         game.reconnect(old, socket);
         return;
     }
@@ -67,7 +71,12 @@ export class GameManager {
     private join(socket: WebSocket) {
         if (this.findGame(socket)) return;
         if (this.pendingUser && this.pendingUser !== socket) {
-            this.games.push(new Game(this.pendingUser, socket));
+            this.games.push(new Game(
+                this.pendingUser,
+                socket,
+                this.names.get(this.pendingUser) ?? "Player",
+                this.names.get(socket) ?? "Player"
+            ));
             this.pendingUser = null;
             const old = this.findGame(socket);
             if (old?.isOver()) this.remove(old);
@@ -84,7 +93,12 @@ export class GameManager {
     this.rooms.delete(roomId);
     if (this.findGame(host)) return; 
     if (this.pendingUser === host || this.pendingUser === socket) this.pendingUser = null;
-    this.games.push(new Game(host, socket));
+    this.games.push(new Game(
+        host,
+        socket,
+        this.names.get(host) ?? "Player",
+        this.names.get(socket) ?? "Player"
+    ));
 }
     private move(socket: WebSocket, move: any) {
         const game = this.findGame(socket);
