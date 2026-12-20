@@ -30,5 +30,5 @@ const gameManager = new GameManager();
 wss.on("connection", (ws, req) => {
     const user = (req as AuthedRequest).user!;
     console.log("player connected:", user.id);
-    gameManager.addUser(ws, user.id);
+    gameManager.addUser(ws, user.id, user.name);
 });
