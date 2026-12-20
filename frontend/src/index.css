@@ -298,3 +298,31 @@ select option { background: #243838; color: #f2fff8; }
     margin-top: 3.5rem;
   }
 }
+
+
+/* ---whose turn, and the game result ----- */
+
+.player-row.active .player-clock {
+  background: #01c353;
+  color: #07130c;
+}
+.turn-text {
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: #9db8b8;
+}
+.turn-text.mine { color: #01c353; }
+
+.result {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 1rem;
+  border: 1px solid #0adfed;
+  border-radius: 0.75rem;
+  background: #243838;
+  text-align: center;
+}
+.result-title { font-size: 1.4rem; font-weight: 800; color: #01c353; }
+.result-reason { color: #9db8b8; }
