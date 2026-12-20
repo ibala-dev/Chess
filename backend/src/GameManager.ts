@@ -8,6 +8,7 @@ export class GameManager {
     private leaveTimers = new Map<WebSocket, ReturnType<typeof setTimeout>>();
     private rooms = new Map<string, WebSocket>();   
     private names = new Map<WebSocket, string>();
+    private roomMinutes = new Map<string, number>();
 
     addUser(socket: WebSocket, playerId: string, name: string) {
     this.playerIds.set(socket, playerId);
@@ -54,11 +55,12 @@ this.clearPending(socket);;
         return;
     }
 }
-        private createRoom(socket: WebSocket) {
+        private createRoom(socket: WebSocket, minutes: number) {
             const old = this.findGame(socket);
             if (old && !old.isOver()) return;
             const roomId  = Math.random().toString(36).slice(2)
             this.rooms.set(roomId, socket);
+            this.roomMinutes.set(roomId, minutes);
             console.log("room created:", roomId);
             socket.send(JSON.stringify({ type: "room-created", payload: { roomId } }));
 }
@@ -71,7 +73,7 @@ this.clearPending(socket);;
     }
     console.log("got:", message?.type);
     console.log("minutes:", message?.payload?.minutes);
-    if (message?.type === "create-room") this.createRoom(socket);
+    if (message?.type === "create-room") this.createRoom(socket, this.cleanMinutes(message.payload?.minutes));
     if (message?.type === MOVE) this.move(socket, message.payload);
     if (message?.type === RESIGN) this.forfeit(socket);
     if (message?.type === "rejoin") this.rejoin(socket);
@@ -101,15 +103,18 @@ this.clearPending(socket);;
     if (this.playerIds.get(host) === this.playerIds.get(socket)) return; 
 
     this.rooms.delete(roomId);
-    if (this.findGame(host)) return; 
-this.clearPending(host);
-this.clearPending(socket);
-    this.games.push(new Game(
-        host,
-        socket,
-        this.names.get(host) ?? "Player",
-        this.names.get(socket) ?? "Player"
-    ));
+    const minutes = this.roomMinutes.get(roomId) ?? 10;
+        this.roomMinutes.delete(roomId);
+            if (this.findGame(host)) return; 
+        this.clearPending(host);
+        this.clearPending(socket);
+        this.games.push(new Game(
+    host,
+    socket,
+    this.names.get(host) ?? "Player",
+    this.names.get(socket) ?? "Player",
+    minutes
+));
 }
     private move(socket: WebSocket, move: any) {
         const game = this.findGame(socket);
@@ -134,7 +139,10 @@ this.clearPending(socket);
 
     private remove(game: Game) {
         this.rooms.forEach((host, id) => {
-            if (host === game.player1 || host === game.player2) this.rooms.delete(id);
+    if (host === game.player1 || host === game.player2) {
+        this.rooms.delete(id);
+        this.roomMinutes.delete(id);
+    }
         });
         this.games = this.games.filter((g) => g !== game);
     }
