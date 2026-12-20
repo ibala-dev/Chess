@@ -1,7 +1,7 @@
-  import { type PieceSymbol, type Square, type Color, type Move, Chess } from "chess.js";
-  import { useState } from "react";
-  import { PIECES } from "./pieces";
-  import { PromotionPicker } from "./PromotionPicker";
+import { type PieceSymbol, type Square, type Color, type Move, Chess } from "chess.js";
+import { useState } from "react";
+import { PIECES } from "./pieces";
+import { PromotionPicker } from "./PromotionPicker";
 
 export const ChessBoard = ({ board, onMove: sendMove, myColor, fen, lastMove }: {
   board: ({ square: Square; type: PieceSymbol; color: Color } | null)[][];
@@ -41,16 +41,16 @@ export const ChessBoard = ({ board, onMove: sendMove, myColor, fen, lastMove }: 
 
     const order = [0, 1, 2, 3, 4, 5, 6, 7];
     if (myColor === "b") order.reverse();
-      const targets: string[] = from
-    ? new Chess(fen).moves({ square: from, verbose: true }).map((m: Move) => m.to)
-    : [];
+    const targets: string[] = from
+      ? new Chess(fen).moves({ square: from, verbose: true }).map((m: Move) => m.to)
+      : [];
     const position = new Chess(fen);
     const checkedKing = position.inCheck()
       ? board.flat().find((sq) => sq?.type === "k" && sq.color === position.turn())?.square
       : null;
-      
+
     return (
-      <div className="@container mx-auto w-full max-w-[80vh]">
+      <div className="@container w-full">
         <div className="grid grid-cols-8 overflow-hidden rounded select-none">
           {order.map((i, row) =>
             order.map((j, col) => {
@@ -59,19 +59,19 @@ export const ChessBoard = ({ board, onMove: sendMove, myColor, fen, lastMove }: 
               const name = `${"abcdefgh"[j]}${8 - i}` as Square;
               const isCheck = name === checkedKing;
               const isLast = lastMove?.from === name || lastMove?.to === name;
-           return (
+              return (
                 <div
                   key={name}
                   onClick={() => handleClick(name, square?.color)}
                   className={`relative flex aspect-square items-center justify-center cursor-pointer ${
-                                            isCheck
-                                ? "bg-red-500 text-white"
-                                : isLast
-                                ? "bg-[#01C353] text-[#285858]"
-                                : dark
-                                ? "bg-[#285858] text-[#CFF5E4]"
-                                : "bg-[#CFF5E4] text-[#285858]"
-                  } ${from === name ? "ring-4 ring-inset ring-[#0ADFED]" : ""}}`}
+                    isCheck
+                      ? "bg-red-500 text-white"
+                      : isLast
+                      ? "bg-[#01C353] text-[#285858]"
+                      : dark
+                      ? "bg-[#285858] text-[#CFF5E4]"
+                      : "bg-[#CFF5E4] text-[#285858]"
+                  } ${from === name ? "ring-4 ring-inset ring-[#0ADFED]" : ""}`}
                 >
                   {square && (
                     <span
@@ -104,15 +104,15 @@ export const ChessBoard = ({ board, onMove: sendMove, myColor, fen, lastMove }: 
         </div>
 
         {promotion && (
-    <PromotionPicker
-      color={myColor}
-      onPick={(piece) => {
-        sendMove({ ...promotion, promotion: piece });
-        setPromotion(null);
-      }}
-      onCancel={() => setPromotion(null)}
-    />
-  )}
+          <PromotionPicker
+            color={myColor}
+            onPick={(piece) => {
+              sendMove({ ...promotion, promotion: piece });
+              setPromotion(null);
+            }}
+            onCancel={() => setPromotion(null)}
+          />
+        )}
       </div>
     );
   };
