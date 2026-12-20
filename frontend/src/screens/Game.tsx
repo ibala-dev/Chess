@@ -70,8 +70,8 @@ export function Game() {
                 {game.isWaiting ? "Waiting for opponent..." : "Start"}
               </Button>
               <Button onClick={() => socket.send(JSON.stringify({ type: "create-room", payload: { minutes } }))}>
-                Play a friend
-              </Button>
+            Play a friend
+          </Button>
               {game.roomId && <Button onClick={handleShare}>Share Game</Button>}
             </div>
           ) : null
