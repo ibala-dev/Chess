@@ -2,8 +2,10 @@ import WebSocket from "ws";
 import { Chess } from "chess.js";
 import { GameRecorder } from "./GameRecorder.js";
 import { GAME_OVER, INIT_GAME, MOVE } from "./messages.js";
-const send = (socket: WebSocket, type: string, payload: object) =>
+const send = (socket: WebSocket, type: string, payload: object) => {
+    if (socket.readyState !== WebSocket.OPEN) return;
     socket.send(JSON.stringify({ type, payload }));
+};
 
 export class Game {
     private board = new Chess();
@@ -80,7 +82,8 @@ export class Game {
         if (this.isOver()) {
             const loser = this.board.turn() === "w" ? "white" : "black";
             const winner = loser === "white" ? "black" : "white";
-            this.end(this.board.isCheckmate() ? winner : "draw");
+            if (this.board.isCheckmate()) this.end(winner, "checkmate");
+            else this.end("draw", "draw");
         }
     }
 
@@ -88,7 +91,7 @@ export class Game {
         clearTimeout(this.timer);
         const whiteTurn = this.board.turn() === "w";
         this.timer = setTimeout(
-            () => this.end(whiteTurn ? "black" : "white"),
+            () => this.end(whiteTurn ? "black" : "white", "timeout"),
             whiteTurn ? this.whiteTime : this.blackTime
         );
     }
@@ -110,14 +113,14 @@ export class Game {
         });
     }
 
-    forfeit(socket: WebSocket) {
-        this.end(socket === this.player1 ? "black" : "white");
+    forfeit(socket: WebSocket, reason = "resignation") {
+        this.end(socket === this.player1 ? "black" : "white", reason);
     }
 
-    private end(winner: string) {
+    private end(winner: string, reason: string) {
         this.finished = true;
         clearTimeout(this.timer);
-        this.broadcast(GAME_OVER, { winner });
+        this.broadcast(GAME_OVER, { winner, reason });
         this.recorder.result(winner);
     }
 
