@@ -35,7 +35,7 @@ const handleShare = async () => {
 };
 
   const socket = useSocket();
-  const game = useChessGame(socket);
+  const game = useChessGame(socket); 
   const playing = game.color && !game.winner;
 
   if (!socket) return <div className="p-8 text-center text-white">Connecting...</div>;
@@ -70,7 +70,12 @@ const handleShare = async () => {
         <main onClick={() => setShowTimes(false)} className="flex flex-1 flex-col items-center justify-center gap-4 p-3 lg:flex-row lg:items-stretch">
         <div className="flex w-full max-w-[calc(100dvh-8rem)] flex-col justify-center gap-2">
         {game.color && (
-          <div className="text-white">Opponent: {format(game.color.charAt(0) === "b" ? game.whiteTime : game.blackTime)}</div>
+          <div className="flex justify-between text-white">
+  <span className="text-xl font-bold">{game.opponentName}</span>
+  <span className="rounded bg-black/30 px-3 py-1 text-xl font-bold tabular-nums">
+    {format(game.color.charAt(0) === "b" ? game.whiteTime : game.blackTime)}
+  </span>
+</div>
         )}
     <ChessBoard
          board={game.board}
@@ -80,7 +85,13 @@ const handleShare = async () => {
   onMove={(move) => socket.send(JSON.stringify({ type: "move", payload: move }))}
     />
         {game.color && (
-          <div className="text-white">You: {format(game.color.charAt(0) === "b" ? game.blackTime : game.whiteTime)}</div>
+          <div className="flex justify-between text-white">
+  <span className="text-xl font-bold">{game.myName}</span>
+  <span className="rounded bg-black/30 px-3 py-1 text-xl font-bold tabular-nums">
+    {format(game.color.charAt(0) === "b" ? game.blackTime : game.whiteTime)}
+    {format(game.color.charAt(0) === "b" ? game.whiteTime : game.blackTime)}
+  </span>
+</div>
         )}
       </div>
     
