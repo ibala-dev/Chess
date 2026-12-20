@@ -1,11 +1,12 @@
 import { randomUUID } from "node:crypto";
-import { PrismaClient } from "@prisma/client";
+import type { PrismaClient } from "../generated/prisma/client.js";
+import { prisma as sharedPrisma } from "../utils/db.js";
 import { DEFAULT_RATING } from "../utils/elo.js";
 
 const VALID_MINUTES = new Set([10, 15, 30]);
 
-const BASE_WINDOW = 75;      
-const WIDEN_STEP = 25;       
+const BASE_WINDOW = 75; 
+const WIDEN_STEP = 25; 
 const WIDEN_EVERY_MS = 3000;
 const MAX_WINDOW = 500;
 const TICK_MS = 1000;
@@ -32,7 +33,7 @@ export class MatchmakingService {
 
     constructor(
         private readonly onMatch: OnMatch,
-        private readonly prisma: PrismaClient = new PrismaClient()
+        private readonly prisma: PrismaClient = sharedPrisma
     ) {
         for (const m of VALID_MINUTES) this.queues.set(m, new Map());
     }
@@ -54,15 +55,12 @@ export class MatchmakingService {
             where: { userId_minutes: { userId, minutes } }
         });
 
-        // re-check after the await: the user may have joined twice quickly
-        if (this.userQueue.has(userId)) return;
+        if (this.userQueue.has(userId)) throw new Error("Already in queue");
 
-        this.queues.get(minutes)!.set(userId, {
-            userId,
-            rating: ranking?.rating ?? DEFAULT_RATING,
-            joinedAt: Date.now()
-        });
-        this.userQueue.set(userId, minutes);
+        this.enqueue(
+            { userId, rating: ranking?.rating ?? DEFAULT_RATING, joinedAt: Date.now() },
+            minutes
+        );
     }
 
     /** Call on cancel, disconnect, or when the user starts a game. */
@@ -71,6 +69,11 @@ export class MatchmakingService {
         if (minutes === undefined) return;
         this.queues.get(minutes)?.delete(userId);
         this.userQueue.delete(userId);
+    }
+
+    private enqueue(entry: QueueEntry, minutes: number) {
+        this.queues.get(minutes)!.set(entry.userId, entry);
+        this.userQueue.set(entry.userId, minutes);
     }
 
     private windowFor(entry: QueueEntry, now: number): number {
@@ -83,7 +86,6 @@ export class MatchmakingService {
         for (const [minutes, queue] of this.queues) {
             if (queue.size < 2) continue;
 
-            // longest-waiting players get first pick
             const waiting = [...queue.values()].sort((a, b) => a.joinedAt - b.joinedAt);
             const taken = new Set<string>();
 
@@ -97,7 +99,7 @@ export class MatchmakingService {
                 for (const b of waiting) {
                     if (b.userId === a.userId || taken.has(b.userId)) continue;
                     const diff = Math.abs(a.rating - b.rating);
-                    // match if the pair is within either player's current window
+
                     const allowed = Math.max(windowA, this.windowFor(b, now));
                     if (diff <= allowed && diff < bestDiff) {
                         best = b;
@@ -119,11 +121,17 @@ export class MatchmakingService {
         this.leave(b.userId);
 
         const aIsWhite = Math.random() < 0.5;
-        this.onMatch({
-            gameId: randomUUID(),
-            whitePlayerId: aIsWhite ? a.userId : b.userId,
-            blackPlayerId: aIsWhite ? b.userId : a.userId,
-            minutes
-        });
+        try {
+            this.onMatch({
+                gameId: randomUUID(),
+                whitePlayerId: aIsWhite ? a.userId : b.userId,
+                blackPlayerId: aIsWhite ? b.userId : a.userId,
+                minutes
+            });
+        } catch (err) {
+            console.error("onMatch failed, returning players to the queue", err);
+            this.enqueue(a, minutes);
+            this.enqueue(b, minutes);
+        }
     }
 }
