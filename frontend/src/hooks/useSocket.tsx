@@ -10,7 +10,7 @@ export const useSocket = () => {
         let ws: WebSocket | null = null;
         let cancelled = false;
 
-        // a fresh token every time we connect, because they expire after 15 minutes
+     
         getAuthToken().then((token) => {
             if (cancelled || !token) return;
             ws = new WebSocket(`${WS_URL}?token=${encodeURIComponent(token)}`);
