@@ -35,7 +35,7 @@
             private blackPlayerId?: string,
             public readonly gameId: string = randomUUID()
         ) {
-    t
+    
             this.recorder = new GameRecorder(this.gameId);
 
             this.whiteTime = this.blackTime = minutes * 60 * 1000;
@@ -68,7 +68,7 @@
             const now = Date.now();
             const spent = now - this.turnStartedAt;
 
-    yet
+    
             if (spent >= (isWhite ? this.whiteTime : this.blackTime)) {
                 this.end(isWhite ? "black" : "white", "timeout");
                 return;
