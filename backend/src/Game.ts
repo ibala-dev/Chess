@@ -9,15 +9,33 @@ export class Game {
     private board = new Chess();
     private recorder = new GameRecorder();
     private whiteTime: number;
-    private blackTime: number;;
+    private blackTime: number;
     private turnStartedAt = Date.now();
     private timer?: ReturnType<typeof setTimeout>;
     private finished = false;
 
-         constructor(public player1: WebSocket, public player2: WebSocket, minutes = 10) {
-         this.whiteTime = this.blackTime = minutes * 60 * 1000;
-                send(player1, INIT_GAME, { color: "white", whiteTime: this.whiteTime, blackTime: this.blackTime });
-                send(player2, INIT_GAME, { color: "black", whiteTime: this.whiteTime, blackTime: this.blackTime });
+    constructor(
+        public player1: WebSocket,
+        public player2: WebSocket,
+        private whiteName: string,
+        private blackName: string,
+        minutes = 10
+    ) {
+        this.whiteTime = this.blackTime = minutes * 60 * 1000;
+        send(player1, INIT_GAME, {
+            color: "white",
+            whiteTime: this.whiteTime,
+            blackTime: this.blackTime,
+            whiteName: this.whiteName,
+            blackName: this.blackName,
+        });
+        send(player2, INIT_GAME, {
+            color: "black",
+            whiteTime: this.whiteTime,
+            blackTime: this.blackTime,
+            whiteName: this.whiteName,
+            blackName: this.blackName,
+        });
         this.startTimer();
     }
 
@@ -26,8 +44,8 @@ export class Game {
     }
 
     isOver() {
-    return this.finished || this.board.isGameOver();
-}
+        return this.finished || this.board.isGameOver();
+    }
 
     makeMove(socket: WebSocket, move: { from: string; to: string; promotion?: string }) {
         if (this.isOver()) return;
@@ -41,21 +59,21 @@ export class Game {
         const now = Date.now();
         const spent = now - this.turnStartedAt;
         this.startTimer();
-            if (socket === this.player1) {
+        if (socket === this.player1) {
             this.whiteTime -= spent;
-            } else {
+        } else {
             this.blackTime -= spent;
-                    }
+        }
 
-            this.turnStartedAt = now; 
+        this.turnStartedAt = now;
         console.log("white:", this.whiteTime, "black:", this.blackTime);
 
         const history = this.board.history();
         this.recorder.move(history.length, history[history.length - 1]);
         this.broadcast(MOVE, {
             ...move,
-         check: this.board.inCheck(),
-         whiteTime: this.whiteTime,
+            check: this.board.inCheck(),
+            whiteTime: this.whiteTime,
             blackTime: this.blackTime,
         });
 
@@ -65,15 +83,17 @@ export class Game {
             this.end(this.board.isCheckmate() ? winner : "draw");
         }
     }
-        private startTimer() {
-            clearTimeout(this.timer);
-            const whiteTurn = this.board.turn() === "w";
-            this.timer = setTimeout(
+
+    private startTimer() {
+        clearTimeout(this.timer);
+        const whiteTurn = this.board.turn() === "w";
+        this.timer = setTimeout(
             () => this.end(whiteTurn ? "black" : "white"),
             whiteTurn ? this.whiteTime : this.blackTime
-    );
-}
- reconnect(oldSocket: WebSocket, newSocket: WebSocket) {
+        );
+    }
+
+    reconnect(oldSocket: WebSocket, newSocket: WebSocket) {
         const isWhite = this.player1 === oldSocket;
         if (isWhite) this.player1 = newSocket;
         else this.player2 = newSocket;
@@ -85,18 +105,21 @@ export class Game {
             moves: this.board.history(),
             whiteTime: this.whiteTime - (whiteTurn ? spent : 0),
             blackTime: this.blackTime - (whiteTurn ? 0 : spent),
+            whiteName: this.whiteName,
+            blackName: this.blackName,
         });
     }
+
     forfeit(socket: WebSocket) {
         this.end(socket === this.player1 ? "black" : "white");
     }
 
     private end(winner: string) {
-    this.finished = true;
-    clearTimeout(this.timer);
-    this.broadcast(GAME_OVER, { winner });
-    this.recorder.result(winner);
-}
+        this.finished = true;
+        clearTimeout(this.timer);
+        this.broadcast(GAME_OVER, { winner });
+        this.recorder.result(winner);
+    }
 
     private broadcast(type: string, payload: object) {
         send(this.player1, type, payload);
