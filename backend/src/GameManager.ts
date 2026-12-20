@@ -3,7 +3,7 @@ import { Game } from "./Game.js";
 import { INIT_GAME, MOVE, RESIGN } from "./messages.js";
 export class GameManager {
     private games: Game[] = [];
-    private pendingUser: WebSocket | null = null;
+   private pending = new Map<number, WebSocket>();
     private playerIds = new Map<WebSocket, string>();
     private leaveTimers = new Map<WebSocket, ReturnType<typeof setTimeout>>();
     private rooms = new Map<string, WebSocket>();   
@@ -17,8 +17,18 @@ export class GameManager {
     socket.on("message", (data) => this.handleMessage(socket, data.toString()));
 }
 
+
+private cleanMinutes(value: unknown) {
+    return value === 15 || value === 30 ? value : 10;
+}
+
+private clearPending(socket: WebSocket) {
+    for (const [minutes, waiting] of this.pending) {
+        if (waiting === socket) this.pending.delete(minutes);
+    }
+}
    removeUser(socket: WebSocket) {
-    if (this.pendingUser === socket) this.pendingUser = null;
+this.clearPending(socket);;
     if (!this.findGame(socket)) {
         this.playerIds.delete(socket);
         this.names.delete(socket);
@@ -60,30 +70,30 @@ export class GameManager {
         return;
     }
     console.log("got:", message?.type);
-
-    if (message?.type === INIT_GAME) this.join(socket);
+    console.log("minutes:", message?.payload?.minutes);
     if (message?.type === "create-room") this.createRoom(socket);
     if (message?.type === MOVE) this.move(socket, message.payload);
     if (message?.type === RESIGN) this.forfeit(socket);
     if (message?.type === "rejoin") this.rejoin(socket);
     if (message?.type === "join-room") this.joinRoom(socket, message.payload?.roomId);
 }
-    private join(socket: WebSocket) {
-        if (this.findGame(socket)) return;
-        if (this.pendingUser && this.pendingUser !== socket) {
-            this.games.push(new Game(
-                this.pendingUser,
-                socket,
-                this.names.get(this.pendingUser) ?? "Player",
-                this.names.get(socket) ?? "Player"
-            ));
-            this.pendingUser = null;
-            const old = this.findGame(socket);
-            if (old?.isOver()) this.remove(old);
-        } else {
-            this.pendingUser = socket;
-        }
+   private join(socket: WebSocket, minutes: number) {
+    if (this.findGame(socket)) return;
+    this.clearPending(socket);
+    const waiting = this.pending.get(minutes);
+    if (waiting && waiting !== socket) {
+        this.pending.delete(minutes);
+        this.games.push(new Game(
+            waiting,
+            socket,
+            this.names.get(waiting) ?? "Player",
+            this.names.get(socket) ?? "Player",
+            minutes
+        ));
+    } else {
+        this.pending.set(minutes, socket);
     }
+}
 
     private joinRoom(socket: WebSocket, roomId: string) {
     const host = this.rooms.get(roomId);
@@ -92,7 +102,8 @@ export class GameManager {
 
     this.rooms.delete(roomId);
     if (this.findGame(host)) return; 
-    if (this.pendingUser === host || this.pendingUser === socket) this.pendingUser = null;
+this.clearPending(host);
+this.clearPending(socket);
     this.games.push(new Game(
         host,
         socket,
