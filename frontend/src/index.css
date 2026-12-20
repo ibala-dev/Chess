@@ -15,29 +15,6 @@
   body {
     @apply bg-charcoal text-zinc-100 font-sans antialiased;
   }
-  select {
-  color-scheme: dark;
-}
-
-select option {
-  background: #243838;
-  color: #f2fff8;
-}
-  @layer components {
-  .btn {
-    width: 100%;
-    max-width: 12.5rem;
-    height: 2.5rem;
-    border: 0;
-    border-radius: 1rem;
-    background: #01c353;
-    color: #07130c;
-    font-weight: 700;
-    cursor: pointer;
-    transition: background 0.15s;
-  }
-  .btn:hover { background: #0fd962; }
-}
 
   h1 {
     font-family: var(--font-display);
@@ -48,6 +25,10 @@ select option {
     color: #ffffff;
   }
 }
+
+/* dropdown lists: dark background so the options are readable */
+select { color-scheme: dark; }
+select option { background: #243838; color: #f2fff8; }
 
 /* ---------- sign in / sign up ---------- */
 
@@ -104,9 +85,86 @@ select option {
   padding: 0.5rem;
 }
 .sidebar-logo img { width: 2.5rem; }
+.sidebar-item { position: relative; }
+.sidebar-link {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.5rem 0.75rem;
+  border-radius: 0.25rem;
+  color: #ffffff;
+  font-weight: 600;
+  text-decoration: none;
+}
+.sidebar-link:hover,
+.sidebar-link.active { background: rgba(255, 255, 255, 0.1); }
 .sidebar-label { display: none; }
 .sidebar-bottom { display: none; }
-.sidebar-menu { position: absolute; left: 0; top: 100%; margin-top: 0.5rem; }
+.sidebar-menu {
+  position: absolute;
+  left: 0;
+  top: 100%;
+  z-index: 40;
+  width: 14rem;
+  margin-top: 0.5rem;
+  padding: 0.75rem;
+  border-radius: 0.5rem;
+  background: #262522;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+}
+
+/* ---------- online game ---------- */
+
+.game-main {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.75rem;
+}
+.game-board {
+  display: flex;
+  width: 100%;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+.player-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 2.5rem;
+  color: #ffffff;
+}
+.player-name { font-size: 1.25rem; font-weight: 700; }
+.player-clock {
+  padding: 0.25rem 0.75rem;
+  border-radius: 0.25rem;
+  background: rgba(0, 0, 0, 0.3);
+  font-size: 1.25rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.game-panel {
+  display: flex;
+  width: 100%;
+  max-width: 24rem;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 1rem;
+  border: 1px solid #285858;
+  border-radius: 0.75rem;
+  background: #1f1f1f;
+  box-shadow: 0 0 30px rgba(10, 223, 237, 0.12);
+}
+.play-menu { display: flex; flex-direction: column; gap: 0.75rem; }
+.play-select {
+  width: 100%;
+  padding: 0.65rem 0.75rem;
+  border: 1px solid #285858;
+  border-radius: 0.5rem;
+  background: #243838;
+  color: #f2fff8;
+}
 
 /* ---------- play against the bot ---------- */
 
@@ -203,6 +261,25 @@ select option {
     padding-top: 1rem;
   }
   .sidebar-menu { left: 100%; top: 0; margin: 0 0 0 0.5rem; }
+
+  /* the board column is as wide as the screen height allows, so the
+     board and both player rows always fit without scrolling */
+  .game-main {
+    min-height: 100vh;
+    flex-direction: row;
+    justify-content: center;
+    align-items: center;
+    gap: 1.5rem;
+  }
+  .game-board {
+    width: min(100%, calc(100vh - 7rem));
+    flex: 0 0 auto;
+  }
+  .game-panel {
+    flex: 0 0 18rem;
+    align-self: flex-start;
+    margin-top: 3.5rem;
+  }
 
   .bot-layout {
     flex-direction: row;
