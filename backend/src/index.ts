@@ -8,7 +8,6 @@ type AuthedRequest = IncomingMessage & { user?: AuthUser };
 const wss = new WebSocketServer({
     host: "0.0.0.0",
     port: 8080,
-    // runs before the connection opens, so strangers never get a socket
     verifyClient: (
         { req }: { req: IncomingMessage },
         done: (ok: boolean, code?: number, message?: string) => void
@@ -17,12 +16,17 @@ const wss = new WebSocketServer({
         const token = url.searchParams.get("token");
         if (!token) return done(false, 401, "Unauthorized");
 
-        verifyToken(token).then((user) => {
-            if (!user) return done(false, 401, "Unauthorized");
-            (req as AuthedRequest).user = user;
-            done(true);
-        });
-    },
+        verifyToken(token)
+            .then((user) => {
+                if (!user) return done(false, 401, "Unauthorized");
+                (req as AuthedRequest).user = user;
+                done(true);
+            })
+            .catch((err) => {
+                console.error("verifyToken failed", err);
+                done(false, 401, "Unauthorized");
+            });
+    }
 });
 
 const gameManager = new GameManager();
@@ -31,4 +35,5 @@ wss.on("connection", (ws, req) => {
     const user = (req as AuthedRequest).user!;
     console.log("player connected:", user.id);
     gameManager.addUser(ws, user.id, user.name);
+    ws.on("close", () => gameManager.removeUser(ws));
 });
