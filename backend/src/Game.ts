@@ -1,7 +1,16 @@
 import WebSocket from "ws";
+import { randomUUID } from "node:crypto";
 import { Chess } from "chess.js";
 import { GameRecorder } from "./GameRecorder.js";
 import { GAME_OVER, INIT_GAME, MOVE } from "./messages.js";
+import { rankingService } from "./services/RankingServices.js";
+
+const RATING_UPDATE = "rating_update";
+
+const RANKED_MINUTES = new Set([10, 15, 30]);
+const MIN_PLIES_TO_RATE = 2; 
+type Winner = "white" | "black" | "draw";
+
 const send = (socket: WebSocket, type: string, payload: object) => {
     if (socket.readyState !== WebSocket.OPEN) return;
     socket.send(JSON.stringify({ type, payload }));
@@ -21,23 +30,21 @@ export class Game {
         public player2: WebSocket,
         private whiteName: string,
         private blackName: string,
-        minutes = 10
+        private minutes = 10,.
+        private whitePlayerId?: string,
+        private blackPlayerId?: string,
+        public readonly gameId: string = randomUUID()
     ) {
         this.whiteTime = this.blackTime = minutes * 60 * 1000;
-        send(player1, INIT_GAME, {
-            color: "white",
+        const base = {
             whiteTime: this.whiteTime,
             blackTime: this.blackTime,
             whiteName: this.whiteName,
             blackName: this.blackName,
-        });
-        send(player2, INIT_GAME, {
-            color: "black",
-            whiteTime: this.whiteTime,
-            blackTime: this.blackTime,
-            whiteName: this.whiteName,
-            blackName: this.blackName,
-        });
+            gameId: this.gameId,
+        };
+        send(player1, INIT_GAME, { color: "white", ...base });
+        send(player2, INIT_GAME, { color: "black", ...base });
         this.startTimer();
     }
 
@@ -66,9 +73,7 @@ export class Game {
         } else {
             this.blackTime -= spent;
         }
-
         this.turnStartedAt = now;
-        console.log("white:", this.whiteTime, "black:", this.blackTime);
 
         const history = this.board.history();
         this.recorder.move(history.length, history[history.length - 1]);
@@ -79,12 +84,20 @@ export class Game {
             blackTime: this.blackTime,
         });
 
-        if (this.isOver()) {
-            const loser = this.board.turn() === "w" ? "white" : "black";
-            const winner = loser === "white" ? "black" : "white";
-            if (this.board.isCheckmate()) this.end(winner, "checkmate");
-            else this.end("draw", "draw");
+        if (this.board.isGameOver()) {
+            if (this.board.isCheckmate()) {
+                this.end(this.board.turn() === "w" ? "black" : "white", "checkmate");
+            } else {
+                this.end("draw", this.drawReason());
+            }
         }
+    }
+
+    private drawReason() {
+        if (this.board.isStalemate()) return "stalemate";
+        if (this.board.isThreefoldRepetition()) return "repetition";
+        if (this.board.isInsufficientMaterial()) return "insufficient material";
+        return "draw";
     }
 
     private startTimer() {
@@ -110,18 +123,55 @@ export class Game {
             blackTime: this.blackTime - (whiteTurn ? 0 : spent),
             whiteName: this.whiteName,
             blackName: this.blackName,
+            gameId: this.gameId,
         });
     }
 
     forfeit(socket: WebSocket, reason = "resignation") {
         this.end(socket === this.player1 ? "black" : "white", reason);
     }
-
-    private end(winner: string, reason: string) {
+    private end(winner: Winner, reason: string) {
+        if (this.finished) return; 
         this.finished = true;
         clearTimeout(this.timer);
         this.broadcast(GAME_OVER, { winner, reason });
         this.recorder.result(winner);
+        void this.saveRatings(winner); 
+    }
+    private async saveRatings(winner: Winner) {
+        const { whitePlayerId, blackPlayerId } = this;
+        if (!whitePlayerId || !blackPlayerId || whitePlayerId === blackPlayerId) return;
+        if (!RANKED_MINUTES.has(this.minutes)) return;
+        if (this.board.history().length < MIN_PLIES_TO_RATE) return;
+
+        const result: "WHITE_WIN" | "BLACK_WIN" | "DRAW" =
+            winner === "white" ? "WHITE_WIN" : winner === "black" ? "BLACK_WIN" : "DRAW";
+
+        for (let attempt = 1; attempt <= 3; attempt++) {
+            try {
+                const outcome = await rankingService.completeGame({
+                    gameId: this.gameId,
+                    whitePlayerId,
+                    blackPlayerId,
+                    minutes: this.minutes,
+                    result,
+                });
+                if (outcome.status === "updated") {
+                    send(this.player1, RATING_UPDATE, {
+                        rating: outcome.whiteRating,
+                        change: outcome.whiteChange,
+                    });
+                    send(this.player2, RATING_UPDATE, {
+                        rating: outcome.blackRating,
+                        change: outcome.blackChange,
+                    });
+                }
+                return;
+            } catch (err) {
+                console.error(`completeGame failed (attempt ${attempt}) for ${this.gameId}`, err);
+                await new Promise((r) => setTimeout(r, attempt * 500));
+            }
+        }
     }
 
     private broadcast(type: string, payload: object) {
