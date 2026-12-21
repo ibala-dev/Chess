@@ -1,9 +1,12 @@
 import { useEffect, useRef, useState } from "react";
 import { Chess } from "chess.js";
-import { GAME_OVER, INIT_GAME, MOVE, RESIGN } from "../messages";
+import { GAME_OVER, MOVE, RESIGN } from "../messages";
+
+export type RatingInfo = { rating: number; oldRating: number; change: number };
 
 export function useChessGame(socket: WebSocket | null) {
   const chessRef = useRef(new Chess());
+  const minutesRef = useRef(10);
   const [fen, setFen] = useState(() => new Chess().fen());
   const [history, setHistory] = useState<string[]>([]);
   const [color, setColor] = useState("");
@@ -16,6 +19,8 @@ export function useChessGame(socket: WebSocket | null) {
   const [whiteName, setWhiteName] = useState("");
   const [blackName, setBlackName] = useState("");
   const [reason, setReason] = useState("");
+  const [rating, setRating] = useState<RatingInfo | null>(null);
+
   const sync = () => {
     setFen(chessRef.current.fen());
     setHistory(chessRef.current.history());
@@ -26,6 +31,7 @@ export function useChessGame(socket: WebSocket | null) {
     sync();
     setWinner(null);
     setReason("");
+    setRating(null);
   };
 
   useEffect(() => {
@@ -35,7 +41,7 @@ export function useChessGame(socket: WebSocket | null) {
       const type = message.type.toLowerCase().replace("_", "-");
       const data = message.payload ?? message.payLoad;
 
-      if (type === INIT_GAME) {
+      if (type === "init-game") {
         reset();
         setColor(data.color);
         setIsWaiting(false);
@@ -46,6 +52,7 @@ export function useChessGame(socket: WebSocket | null) {
         setWhiteName(data.whiteName ?? "");
         setBlackName(data.blackName ?? "");
       }
+      if (type === "queue-cancelled" || type === "error") setIsWaiting(false);
       if (type === "room-created") setRoomId(data.roomId);
       if (type === MOVE) {
         chessRef.current.move(data);
@@ -70,16 +77,24 @@ export function useChessGame(socket: WebSocket | null) {
         setWinner(data.winner);
         setReason(data.reason ?? "");
       }
+      if (type === "rating-update") {
+        setRating({
+          rating: data.rating,
+          oldRating: data.oldRating,
+          change: data.change,
+        });
+      }
     };
-          const rejoin = () => {
-  socket.send(JSON.stringify({ type: "rejoin" }));
 
-  const room = new URLSearchParams(window.location.search).get("room");
-  if (room) {
-    socket.send(JSON.stringify({ type: "join-room", payload: { roomId: room } }));
-    window.history.replaceState(null, "", window.location.pathname);
-  }
-};
+    const rejoin = () => {
+      socket.send(JSON.stringify({ type: "rejoin" }));
+
+      const room = new URLSearchParams(window.location.search).get("room");
+      if (room) {
+        socket.send(JSON.stringify({ type: "join-room", payload: { roomId: room } }));
+        window.history.replaceState(null, "", window.location.pathname);
+      }
+    };
     if (socket.readyState === WebSocket.OPEN) rejoin();
     else socket.addEventListener("open", rejoin, { once: true });
 
@@ -88,21 +103,26 @@ export function useChessGame(socket: WebSocket | null) {
       socket.onmessage = null;
     };
   }, [socket]);
-  
-  const send = (type: string) => {
+
+  const send = (type: string, payload?: object) => {
     if (socket?.readyState !== WebSocket.OPEN) return false;
-    socket.send(JSON.stringify({ type }));
+    socket.send(JSON.stringify(payload ? { type, payload } : { type }));
     return true;
   };
 
-const play = (minutes = 10) => {
-  if (isWaiting || socket?.readyState !== WebSocket.OPEN) return;
-  socket.send(JSON.stringify({ type: INIT_GAME, payload: { minutes } }));
-  setIsWaiting(true);
-};
+  const play = (minutes = 10) => {
+    if (isWaiting) return;
+    minutesRef.current = minutes;
+    if (send("find-match", { minutes })) setIsWaiting(true);
+  };
+
+  const cancel = () => {
+    send("cancel-match");
+    setIsWaiting(false);
+  };
 
   const newGame = () => {
-    if (!send(INIT_GAME)) return;
+    if (!send("find-match", { minutes: minutesRef.current })) return;
     reset();
     setColor("");
     setWhiteName("");
@@ -111,16 +131,16 @@ const play = (minutes = 10) => {
   };
 
   const position = new Chess(fen);
-const turn = position.turn();
+  const turn = position.turn();
 
-useEffect(() => {
-  if (!color || winner) return;
-  const id = setInterval(() => {
-    const setTime = turn === "w" ? setWhiteTime : setBlackTime;
-    setTime((t) => Math.max(0, t - 1000));
-  }, 1000);
-  return () => clearInterval(id);
-}, [color, turn, winner]);
+  useEffect(() => {
+    if (!color || winner) return;
+    const id = setInterval(() => {
+      const setTime = turn === "w" ? setWhiteTime : setBlackTime;
+      setTime((t) => Math.max(0, t - 1000));
+    }, 1000);
+    return () => clearInterval(id);
+  }, [color, turn, winner]);
 
   const myName = color === "white" ? whiteName : blackName;
   const opponentName = color === "white" ? blackName : whiteName;
@@ -134,6 +154,7 @@ useEffect(() => {
     winner,
     isWaiting,
     play,
+    cancel,
     newGame,
     resign: () => send(RESIGN),
     lastMove,
@@ -143,5 +164,6 @@ useEffect(() => {
     myName,
     opponentName,
     reason,
+    rating,
   };
 }
