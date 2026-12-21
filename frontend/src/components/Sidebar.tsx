@@ -1,18 +1,23 @@
 import { type ReactNode } from "react";
 import { NavLink } from "react-router-dom";
-import { Gamepad2, Puzzle, BotIcon, GraduationCap } from "lucide-react";
+import { Gamepad2, Puzzle, BotIcon, GraduationCap, User } from "lucide-react";
 import chesslogo from "../public/chesslogo.png";
 import { LogoutButton } from "./LogoutButton";
 import { PlayerProfile } from "./PlayerProfile";
-
-const links = [
-  { to: "/game", label: "Play", icon: Gamepad2 },
-  { to: "/puzzles", label: "Puzzles", icon: Puzzle },
-  { to: "/bot", label: "Play Bot", icon: BotIcon },
-  { to: "/learn", label: "Learn", icon: GraduationCap },
-];
+import { authClient } from "../lib/neon";
 
 export function Sidebar({ onPlay, playMenu }: { children?: ReactNode; onPlay?: () => void; playMenu?: ReactNode }) {
+  const { data: session } = authClient.useSession();
+  const userId = session?.user?.id;
+
+  const links = [
+    { to: "/game", label: "Play", icon: Gamepad2 },
+    { to: "/puzzles", label: "Puzzles", icon: Puzzle },
+    { to: "/bot", label: "Play Bot", icon: BotIcon },
+    { to: "/learn", label: "Learn", icon: GraduationCap },
+    ...(userId ? [{ to: `/profile/${userId}`, label: "Profile", icon: User }] : []),
+  ];
+
   return (
     <nav aria-label="Main" className="sidebar">
       <div className="sidebar-inner">
