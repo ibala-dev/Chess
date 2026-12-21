@@ -1,25 +1,86 @@
-// This is your Prisma schema file,
-// learn more about it in the docs: https://pris.ly/d/prisma-schema
-
 generator client {
-  provider = "prisma-client-js"
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
 }
 
 datasource db {
   provider = "postgresql"
-  url      = env("DATABASE_URL")
+  // Prisma 7: the URL lives in prisma.config.ts (migrations) and in src/utils/db.ts (runtime)
 }
+
+enum MatchResult {
+  WHITE_WIN
+  BLACK_WIN
+  DRAW
+}
+
+// One row per player per time control (10 / 15 / 30)
+model PlayerRanking {
+  id          String   @id @default(uuid())
+  userId      String
+  minutes     Int
+  rating      Int      @default(1200)
+  gamesPlayed Int      @default(0)
+  wins        Int      @default(0)
+  losses      Int      @default(0)
+  draws       Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@unique([userId, minutes])
+  @@index([minutes, rating]) // fast leaderboards
+}
+
+// id = gameId, which is what makes completeGame idempotent
+model MatchHistory {
+  id            String      @id
+  whitePlayerId String
+  blackPlayerId String
+  whiteName     String?
+  blackName     String?
+  minutes       Int
+  result        MatchResult
+  winnerId      String?
+  pgn           String?
+  createdAt     DateTime    @default(now())
+
+  ratingChanges RatingHistory[]
+
+  @@index([whitePlayerId, createdAt])
+  @@index([blackPlayerId, createdAt])
+}
+
+model RatingHistory {
+  id        String   @id @default(uuid())
+  userId    String
+  gameId    String
+  minutes   Int
+  oldRating Int
+  newRating Int
+  change    Int
+  createdAt DateTime @default(now())
+
+  match MatchHistory @relation(fields: [gameId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, gameId])
+  @@index([userId, minutes, createdAt])
+}
+
+// Every game (ranked or not). id = the same gameId used everywhere else.
 model Game {
-  id        Int      @id @default(autoincrement())
+  id        String   @id
   result    String?
+  pgn       String?
   createdAt DateTime @default(now())
   moves     Move[]
 }
 
 model Move {
   id     Int    @id @default(autoincrement())
-  gameId Int
+  gameId String
   number Int
   san    String
-  game   Game   @relation(fields: [gameId], references: [id])
+  game   Game   @relation(fields: [gameId], references: [id], onDelete: Cascade)
+
+  @@unique([gameId, number])
 }
