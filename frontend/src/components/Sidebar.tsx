@@ -7,6 +7,7 @@ import {
 } from "lucide-react";
 import chesslogo from "../public/chesslogo.png";
 import { PlayerProfile } from "./PlayerProfile";
+import { SidePanel, type PanelKind } from "./SidePanel";
 import { authClient } from "../lib/neon";
 
 export function Sidebar({ onPlay, playMenu }: { children?: ReactNode; onPlay?: () => void; playMenu?: ReactNode }) {
@@ -14,17 +15,26 @@ export function Sidebar({ onPlay, playMenu }: { children?: ReactNode; onPlay?: (
   const userId = session?.user?.id;
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
+  const [panel, setPanel] = useState<PanelKind | null>(null);
   const [collapsed, setCollapsed] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (!open) return;
+    if (!open && !panel) return;
     const close = (e: MouseEvent) => {
-      if (menuRef.current && !menuRef.current.contains(e.target as Node)) setOpen(false);
+      if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
+        setOpen(false);
+        setPanel(null);
+      }
     };
     document.addEventListener("mousedown", close);
     return () => document.removeEventListener("mousedown", close);
-  }, [open]);
+  }, [open, panel]);
+
+  const togglePanel = (kind: PanelKind) => {
+    setOpen(false);
+    setPanel((p) => (p === kind ? null : kind));
+  };
 
   const links = [
     { to: "/game", label: "Play", icon: Gamepad2 },
@@ -74,27 +84,26 @@ export function Sidebar({ onPlay, playMenu }: { children?: ReactNode; onPlay?: (
           <PlayerProfile />
 
           <div className="sb-icons" ref={menuRef}>
-            <button className="sb-icon" aria-label="Friends" title="Friends"><Users size={20} /></button>
-            <button className="sb-icon" aria-label="Messages" title="Messages"><Mail size={20} /></button>
-            <button className="sb-icon" aria-label="Notifications" title="Notifications"><Bell size={20} /></button>
+            <button className={`sb-icon${panel === "friends" ? " on" : ""}`} aria-label="Friends" title="Friends" onClick={() => togglePanel("friends")}><Users size={20} /></button>
+            <button className={`sb-icon${panel === "messages" ? " on" : ""}`} aria-label="Messages" title="Messages" onClick={() => togglePanel("messages")}><Mail size={20} /></button>
+            <button className={`sb-icon${panel === "notifications" ? " on" : ""}`} aria-label="Notifications" title="Notifications" onClick={() => togglePanel("notifications")}><Bell size={20} /></button>
             <button
               className={`sb-icon${open ? " on" : ""}`}
               aria-label="Settings"
               title="Settings"
-              onClick={() => setOpen((o) => !o)}
+              onClick={() => {
+                setPanel(null);
+                setOpen((o) => !o);
+              }}
             >
               <Settings size={20} />
             </button>
 
+            {panel && <SidePanel key={panel} kind={panel} />}
+
             {open && (
               <div className="sb-dropdown">
-                <button
-                  className="sb-item"
-                  onClick={() => {
-                    setOpen(false);
-                    navigate("/account/settings");
-                  }}
-                >
+                <button className="sb-item" onClick={() => { setOpen(false); navigate("/account/settings"); }}>
                   <Settings size={18} /> All Settings
                 </button>
                 <button className="sb-item disabled" disabled title="Coming soon">
@@ -103,13 +112,7 @@ export function Sidebar({ onPlay, playMenu }: { children?: ReactNode; onPlay?: (
                 <button className="sb-item disabled" disabled title="Coming soon">
                   <Contrast size={18} /> Light UI <em>Soon</em>
                 </button>
-                <button
-                  className="sb-item"
-                  onClick={() => {
-                    setCollapsed((c) => !c);
-                    setOpen(false);
-                  }}
-                >
+                <button className="sb-item" onClick={() => { setCollapsed((c) => !c); setOpen(false); }}>
                   {collapsed ? <PanelLeft size={18} /> : <ArrowLeftToLine size={18} />}
                   {collapsed ? "Expand" : "Collapse"}
                 </button>
