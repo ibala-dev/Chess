@@ -1,4 +1,4 @@
-export const DEFAULT_RATING = 1200;
+export const DEFAULT_RATING = 1000;
 export const MIN_RATING = 100;
 export const PROVISIONAL_GAMES = 20;
 
@@ -11,7 +11,7 @@ export function getKFactor(gamesPlayed: number, rating: number): number {
 export function expectedScore(rating: number, opponentRating: number): number {
     return 1 / (1 + 10 ** ((opponentRating - rating) / 400));
 }
- 
+
 export function ratingDelta(
     rating: number,
     opponentRating: number,
