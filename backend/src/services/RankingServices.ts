@@ -26,7 +26,8 @@ export class RankingService {
     constructor(private readonly prisma: PrismaClient = sharedPrisma) {}
 
     async completeGame(details: MatchDetails): Promise<CompleteGameOutcome> {
-        const { gameId, whitePlayerId, blackPlayerId, minutes, result } = details;
+        const { gameId, whitePlayerId, blackPlayerId, whiteName, blackName, minutes, result } =
+            details;
 
         if (!VALID_MINUTES.has(minutes)) throw new Error("Invalid time control");
         if (whitePlayerId === blackPlayerId) throw new Error("Players must be different");
@@ -42,6 +43,8 @@ export class RankingService {
                             id: gameId,
                             whitePlayerId,
                             blackPlayerId,
+                            whiteName: whiteName ?? null,
+                            blackName: blackName ?? null,
                             minutes,
                             result,
                             winnerId:
