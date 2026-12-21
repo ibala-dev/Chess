@@ -2,6 +2,7 @@ import './App.css';
 import { Navigate, Route, Routes } from 'react-router-dom';
 import { SignedIn, SignedOut, RedirectToSignIn } from '@neondatabase/neon-js/auth/react';
 import { Landing } from './screens/Landing';
+import { Home } from './screens/Home';
 import { Game } from './screens/Game';
 import { Auth } from './pages/auth';
 import { Account } from './pages/account';
@@ -22,8 +23,19 @@ function App() {
                 <Landing />
               </SignedOut>
               <SignedIn>
-                <Navigate to="/game" replace />
+                <Navigate to="/home" replace />
               </SignedIn>
+            </>
+          }
+        />
+        <Route
+          path="/home"
+          element={
+            <>
+              <SignedIn>
+                <Home />
+              </SignedIn>
+              <RedirectToSignIn />
             </>
           }
         />
@@ -52,12 +64,11 @@ function App() {
         <Route path="/auth/:pathname" element={<Auth />} />
         <Route path="/account/:pathname" element={<Account />} />
         <Route path="/puzzles" element={<Puzzles />} />
-        <Route path="/bot" element={<Bot />} /> 
+        <Route path="/bot" element={<Bot />} />
         <Route path="/learn" element={<Learn />} />
         <Route path="/learn/:id" element={<Lesson />} />
 
         <Route path="/play" element={<Navigate to="/game" replace />} />
-        <Route path="/home" element={<Navigate to="/" replace />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </div>
