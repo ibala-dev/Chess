@@ -5,7 +5,6 @@ generator client {
 
 datasource db {
   provider = "postgresql"
-  // Prisma 7: the URL lives in prisma.config.ts (migrations) and in src/utils/db.ts (runtime)
 }
 
 enum MatchResult {
@@ -83,4 +82,26 @@ model Move {
   game   Game   @relation(fields: [gameId], references: [id], onDelete: Cascade)
 
   @@unique([gameId, number])
+}
+
+// Filled when a user connects, so anyone can be searched by name
+model UserProfile {
+  userId    String   @id
+  name      String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([name])
+}
+
+// status: PENDING or ACCEPTED
+model Friendship {
+  id          String   @id @default(uuid())
+  requesterId String
+  addresseeId String
+  status      String   @default("PENDING")
+  createdAt   DateTime @default(now())
+
+  @@unique([requesterId, addresseeId])
+  @@index([addresseeId, status])
 }
