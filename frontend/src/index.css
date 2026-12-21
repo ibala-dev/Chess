@@ -402,3 +402,21 @@ select option { background: #243838; color: #f2fff8; }
 @keyframes ratingRise { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-2px); } }
 @keyframes ratingLand { 0% { transform: scale(1.35); } 100% { transform: scale(1); } }
 @keyframes ratingSlide { from { opacity: 0; transform: translateX(-8px); } to { opacity: 1; transform: translateX(0); } }
+
+.game-board .history { margin-top: 16px; width: 100%; }
+
+/* ---- play screen panel ---- */
+.play-panel { display: flex; flex-direction: column; gap: 10px; background: #1f1f1f; border-radius: 10px; padding: 16px; }
+.play-title { text-align: center; font-size: 24px; font-weight: 800; color: #fff; margin-bottom: 4px; }
+.play-card { display: flex; align-items: center; gap: 14px; width: 100%; text-align: left; background: #262522; border: 0; border-radius: 10px; padding: 16px; color: #fff; cursor: pointer; text-decoration: none; }
+.play-card:hover, .play-card.open { background: #2f2f2c; }
+.play-card strong { display: block; font-size: 18px; font-weight: 800; }
+.play-card small { display: block; color: #9a9a9a; font-size: 13px; margin-top: 2px; }
+.play-card-icon { color: #01c353; flex-shrink: 0; }
+.play-options { background: #262522; border-radius: 10px; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+.time-chips { display: flex; gap: 8px; }
+.time-chip { flex: 1; padding: 8px 0; border-radius: 8px; border: 1px solid #3a3a37; background: #1f1f1f; color: #cfcfcf; font-weight: 700; cursor: pointer; }
+.time-chip.on { background: #285858; border-color: #0adfed; color: #fff; }
+.play-hint { color: #9a9a9a; font-size: 13px; text-align: center; }
+.play-link { display: flex; align-items: center; justify-content: center; gap: 6px; color: #cfcfcf; text-decoration: none; font-weight: 700; margin-top: 6px; }
+.play-link:hover { color: #0adfed; }
