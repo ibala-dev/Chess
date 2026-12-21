@@ -5,6 +5,7 @@ import { GameManager } from "./GameManager.js";
 import { verifyToken, type AuthUser } from "./auth.js";
 import { getProfile } from "./services/ProfileService.js";
 import { searchUsers, upsertUser } from "./services/UserService.js";
+import { getFriends, respond, sendRequest } from "./services/FriendService.js";
 
 type AuthedRequest = IncomingMessage & { user?: AuthUser };
 
@@ -12,9 +13,11 @@ const json = (res: ServerResponse, status: number, body: object) => {
     res.writeHead(status, {
         "Content-Type": "application/json",
         "Access-Control-Allow-Origin": "*",
+        "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
         "Access-Control-Allow-Headers": "Authorization, Content-Type"
     });
-    res.end(JSON.stringify(body));
+    if (status === 204) res.end();
+    else res.end(JSON.stringify(body));
 };
 
 const authUser = async (req: IncomingMessage) => {
@@ -22,6 +25,22 @@ const authUser = async (req: IncomingMessage) => {
     const token = header.startsWith("Bearer ") ? header.slice(7) : "";
     return token ? await verifyToken(token) : null;
 };
+
+const readBody = (req: IncomingMessage) =>
+    new Promise<any>((resolve) => {
+        let data = "";
+        req.on("data", (chunk) => {
+            data += chunk;
+            if (data.length > 10_000) req.destroy();
+        });
+        req.on("end", () => {
+            try {
+                resolve(JSON.parse(data || "{}"));
+            } catch {
+                resolve({});
+            }
+        });
+    });
 
 const server = http.createServer(async (req, res) => {
     if (req.method === "OPTIONS") return json(res, 204, {});
@@ -47,6 +66,31 @@ const server = http.createServer(async (req, res) => {
             const q = (url.searchParams.get("q") ?? "").trim();
             if (q.length < 2) return json(res, 200, { users: [] });
             return json(res, 200, { users: await searchUsers(q, user.id) });
+        }
+
+        if (req.method === "GET" && url.pathname === "/api/friends") {
+            const user = await authUser(req);
+            if (!user) return json(res, 401, { error: "Unauthorized" });
+            await upsertUser(user.id, user.name);
+            return json(res, 200, await getFriends(user.id));
+        }
+
+        if (req.method === "POST" && url.pathname === "/api/friends/request") {
+            const user = await authUser(req);
+            if (!user) return json(res, 401, { error: "Unauthorized" });
+            const body = await readBody(req);
+            const result = await sendRequest(user.id, String(body.userId ?? ""));
+            if (result !== "ok") return json(res, 400, { error: result });
+            return json(res, 200, { ok: true });
+        }
+
+        if (req.method === "POST" && url.pathname === "/api/friends/respond") {
+            const user = await authUser(req);
+            if (!user) return json(res, 401, { error: "Unauthorized" });
+            const body = await readBody(req);
+            const done = await respond(user.id, String(body.id ?? ""), body.accept === true);
+            if (!done) return json(res, 404, { error: "Request not found" });
+            return json(res, 200, { ok: true });
         }
     } catch (err) {
         console.error("request failed", err);
