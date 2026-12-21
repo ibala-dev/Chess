@@ -19,7 +19,7 @@ export class GameManager {
     private games: Game[] = [];
     private playerIds = new Map<WebSocket, string>();
     private names = new Map<WebSocket, string>();
-    private userSockets = new Map<string, WebSocket>(); // userId -> current socket
+    private userSockets = new Map<string, WebSocket>(); 
     private leaveTimers = new Map<WebSocket, ReturnType<typeof setTimeout>>();
     private rooms = new Map<string, WebSocket>();
     private roomMinutes = new Map<string, number>();
@@ -51,13 +51,12 @@ export class GameManager {
             this.names.delete(socket);
             return;
         }
-   
+
         this.leaveTimers.set(
             socket,
             setTimeout(() => this.forfeit(socket, "abandoned"), ABANDON_MS)
         );
     }
-
 
     private handleMessage(socket: WebSocket, raw: string) {
         let message: any;
@@ -66,6 +65,7 @@ export class GameManager {
         } catch {
             return;
         }
+        console.log("message:", message?.type);
 
         switch (message?.type) {
             case "find-match":
@@ -88,23 +88,30 @@ export class GameManager {
     private cleanMinutes(value: unknown): number {
         return value === 15 || value === 30 ? value : 10;
     }
+
     private findMatch(socket: WebSocket, minutes: number) {
         const userId = this.playerIds.get(socket);
+        console.log("find-match received", userId, minutes);
         if (!userId) return;
         if (this.findGame(socket) || this.userInGame(userId)) {
+            console.log("find-match refused: already in a game", userId);
             return send(socket, "error", { message: "Already in a game" });
         }
 
         this.matchmaking
             .join(userId, minutes)
             .then(() => {
+                console.log("queued", userId, minutes);
                 if (socket.readyState !== WebSocket.OPEN) {
                     this.matchmaking.leave(userId);
                     return;
                 }
                 send(socket, "queued", { minutes });
             })
-            .catch((err: Error) => send(socket, "error", { message: err.message }));
+            .catch((err: Error) => {
+                console.error("find-match failed", err);
+                send(socket, "error", { message: err.message });
+            });
     }
 
     private cancelMatch(socket: WebSocket) {
@@ -116,11 +123,13 @@ export class GameManager {
 
     /** Called by MatchmakingService when two players are paired. */
     private onMatch(match: MatchFound) {
+        console.log("match found", match);
         const white = this.userSockets.get(match.whitePlayerId);
         const black = this.userSockets.get(match.blackPlayerId);
 
         const whiteOk = this.canPlay(white);
         const blackOk = this.canPlay(black);
+        console.log("canPlay", { whiteOk, blackOk });
 
         if (!whiteOk || !blackOk) {
             if (whiteOk) this.requeue(match.whitePlayerId, match.minutes);
@@ -143,8 +152,6 @@ export class GameManager {
         });
     }
 
-
-
     private createRoom(socket: WebSocket, minutes: number) {
         if (this.findGame(socket)) return;
         const userId = this.playerIds.get(socket);
@@ -160,7 +167,7 @@ export class GameManager {
         if (typeof roomId !== "string") return;
         const host = this.rooms.get(roomId);
         if (!host || host === socket || this.findGame(socket)) return;
-        if (this.playerIds.get(host) === this.playerIds.get(socket)) return; // same account
+        if (this.playerIds.get(host) === this.playerIds.get(socket)) return; 
         if (!this.canPlay(host)) {
             this.deleteRoom(roomId);
             return;
@@ -182,17 +189,15 @@ export class GameManager {
         }
     }
 
-
     private startGame(
         white: WebSocket,
         black: WebSocket,
         minutes: number,
         rated: boolean,
-        gameId?: string // undefined -> Game generates one
+        gameId?: string 
     ) {
         const whiteId = this.playerIds.get(white);
         const blackId = this.playerIds.get(black);
-
 
         for (const id of [whiteId, blackId]) if (id) this.matchmaking.leave(id);
         this.removeRoomsOf(white);
@@ -247,6 +252,7 @@ export class GameManager {
             return;
         }
     }
+
     private findGame(socket: WebSocket) {
         return this.games.find((g) => !g.isOver() && g.has(socket));
     }
