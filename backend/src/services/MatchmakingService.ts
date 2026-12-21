@@ -5,8 +5,8 @@ import { DEFAULT_RATING } from "../utils/elo.js";
 
 const VALID_MINUTES = new Set([10, 15, 30]);
 
-const BASE_WINDOW = 75; 
-const WIDEN_STEP = 25; 
+const BASE_WINDOW = 75;
+const WIDEN_STEP = 25;
 const WIDEN_EVERY_MS = 3000;
 const MAX_WINDOW = 500;
 const TICK_MS = 1000;
@@ -28,7 +28,7 @@ type OnMatch = (match: MatchFound) => void;
 
 export class MatchmakingService {
     private queues = new Map<number, Map<string, QueueEntry>>();
-    private userQueue = new Map<string, number>(); 
+    private userQueue = new Map<string, number>();
     private timer: NodeJS.Timeout | null = null;
 
     constructor(
