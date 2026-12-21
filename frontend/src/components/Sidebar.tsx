@@ -3,7 +3,6 @@ import { NavLink } from "react-router-dom";
 import { Gamepad2, Puzzle, BotIcon, GraduationCap, User } from "lucide-react";
 import chesslogo from "../public/chesslogo.png";
 import { LogoutButton } from "./LogoutButton";
-import { PlayerProfile } from "./PlayerProfile";
 import { authClient } from "../lib/neon";
 
 export function Sidebar({ onPlay, playMenu }: { children?: ReactNode; onPlay?: () => void; playMenu?: ReactNode }) {
@@ -46,7 +45,6 @@ export function Sidebar({ onPlay, playMenu }: { children?: ReactNode; onPlay?: (
         ))}
 
         <div className="sidebar-bottom">
-          <PlayerProfile />
           <LogoutButton />
         </div>
       </div>
