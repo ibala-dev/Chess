@@ -2,7 +2,6 @@ import { useEffect, useState } from "react";
 import { Chess } from "chess.js";
 import { ChessBoard } from "../components/board/ChessBoard";
 import { Button } from "../components/Button";
-import { Sidebar } from "../components/Sidebar";
 import { puzzles } from "../data";
 
 function Puzzle({ puzzle }: { puzzle: (typeof puzzles)[number] }) {
@@ -22,6 +21,7 @@ function Puzzle({ puzzle }: { puzzle: (typeof puzzles)[number] }) {
     setStep(nextStep);
     setWrong(false);
   };
+
   useEffect(() => {
     if (solved || step % 2 !== 0) return;
     const timer = setTimeout(() => apply(puzzle.moves[step], step + 1), 500);
@@ -38,6 +38,7 @@ function Puzzle({ puzzle }: { puzzle: (typeof puzzles)[number] }) {
       if (chess.isCheckmate()) apply(move, puzzle.moves.length);
       else setWrong(true);
     } catch {
+
     }
   };
 
@@ -56,12 +57,9 @@ export function Puzzles() {
   const [index, setIndex] = useState(0);
 
   return (
-    <div className="flex min-h-screen flex-col lg:flex-row">
-      <Sidebar />
-      <main className="mx-auto flex w-full max-w-[calc(100dvh-8rem)] flex-1 flex-col justify-center gap-3 p-3">
-        <Puzzle key={index} puzzle={puzzles[index]} />
-        <Button onClick={() => setIndex((index + 1) % puzzles.length)}>Next puzzle</Button>
-      </main>
+    <div className="mx-auto flex max-w-lg flex-col gap-3 px-3 py-6">
+      <Puzzle key={index} puzzle={puzzles[index]} />
+      <Button onClick={() => setIndex((index + 1) % puzzles.length)}>Next puzzle</Button>
     </div>
   );
 }
