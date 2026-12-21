@@ -480,3 +480,13 @@ select option { background: #243838; color: #f2fff8; }
 .sp-link { display: flex; align-items: center; gap: 8px; background: none; border: 0; color: #6b6b6b; font-weight: 700; }
 .sp-toggle { display: flex; align-items: center; gap: 8px; color: #cfcfcf; font-size: 13px; font-weight: 700; }
 .sidebar.collapsed .sp { width: 300px; }
+
+
+.sp-row { display: flex; align-items: center; gap: 10px; padding: 8px 4px; }
+.sp-avatar { width: 34px; height: 34px; border-radius: 6px; background: #285858; color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 800; flex-shrink: 0; }
+.sp-name { flex: 1; color: #fff; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sp-btn { padding: 6px 12px; border: 0; border-radius: 6px; background: #01c353; color: #0b0b0b; font-weight: 800; cursor: pointer; }
+.sp-btn.ghost { background: #2d2d2b; color: #fff; }
+.sp-tag { color: #9a9a9a; font-size: 12px; font-weight: 700; }
+.sp-empty, .sp-msg { color: #9a9a9a; text-align: center; padding: 12px 0; font-size: 13px; }
+.sp-msg { color: #01c353; padding: 4px 0 8px; }
