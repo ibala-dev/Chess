@@ -420,3 +420,30 @@ select option { background: #243838; color: #f2fff8; }
 .play-hint { color: #9a9a9a; font-size: 13px; text-align: center; }
 .play-link { display: flex; align-items: center; justify-content: center; gap: 6px; color: #cfcfcf; text-decoration: none; font-weight: 700; margin-top: 6px; }
 .play-link:hover { color: #0adfed; }
+
+
+/* ---- home screen ---- */
+.home-main { display: block; padding: 24px; overflow-y: auto; }
+.home { max-width: 1050px; margin: 0 auto; color: #fff; }
+.home-head { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+.home-avatar { width: 36px; height: 36px; border-radius: 6px; background: #285858; display: flex; align-items: center; justify-content: center; font-weight: 800; }
+.home-name { font-size: 18px; font-weight: 800; }
+.home-card { background: #262522; border-radius: 8px; padding: 14px; display: grid; grid-template-columns: 250px repeat(3, 1fr); gap: 14px; }
+.home-play { display: flex; flex-direction: column; gap: 10px; }
+.home-play-title { font-size: 16px; font-weight: 800; }
+.home-start { padding: 14px; border: 0; border-radius: 8px; background: #01c353; color: #0b0b0b; font-size: 18px; font-weight: 800; cursor: pointer; }
+.home-start:hover { background: #07d85e; }
+.home-list-btn { display: flex; align-items: center; gap: 10px; padding: 14px; border: 0; border-radius: 8px; background: #1f1f1f; color: #fff; font-weight: 800; font-size: 15px; cursor: pointer; text-decoration: none; }
+.home-list-btn:hover { background: #2f2f2c; }
+.home-tile { background: #1f1f1f; border-radius: 8px; padding: 10px; display: flex; flex-direction: column; gap: 10px; }
+.home-tile-label { font-size: 13px; color: #cfcfcf; font-weight: 700; min-height: 18px; }
+.home-tile-btn { display: block; text-align: center; padding: 12px; border-radius: 8px; background: #2d2d2b; color: #fff; font-weight: 800; text-decoration: none; }
+.home-tile-btn:hover { background: #383836; }
+.mini-board { display: grid; grid-template-columns: repeat(8, 1fr); aspect-ratio: 1 / 1; border-radius: 4px; overflow: hidden; }
+.mini-sq { display: flex; align-items: center; justify-content: center; font-size: clamp(10px, 2vw, 22px); line-height: 1; }
+.mini-sq.light { background: #cff5e4; }
+.mini-sq.dark { background: #285858; }
+.mini-w { color: #fff; text-shadow: 0 0 2px #000, 0 0 2px #000; }
+.mini-b { color: #111; }
+.home .history { margin-top: 16px; }
+@media (max-width: 900px) { .home-card { grid-template-columns: 1fr; } }
