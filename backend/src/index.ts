@@ -47,6 +47,20 @@ const server = http.createServer(async (req, res) => {
 
     const url = new URL(req.url ?? "/", "http://localhost");
     const profileMatch = url.pathname.match(/^\/api\/profile\/([^/]+)$/);
+    if (req.method === "GET" && profileMatch) {
+    const user = await authUser(req);
+    if (!user) return json(res, 401, { error: "Unauthorized" });
+
+    await upsertUser(user.id, user.name);
+
+    const profile = await getProfile(profileMatch[1]);
+
+    if (!profile) {
+        return json(res, 404, { error: "Profile not found" });
+    }
+
+    return json(res, 200, profile);
+}
 
     try {
        if (req.method === "GET" && url.pathname === "/health") {
