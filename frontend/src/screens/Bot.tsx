@@ -23,8 +23,6 @@ export function Bot() {
   const [thinking, setThinking] = useState(false);
   const [resigned, setResigned] = useState(false);
   const [started, setStarted] = useState(false);
-  const [closed, setClosed] = useState(false);
-
   const engine = useRef<Worker | null>(null);
   const asked = useRef<string | null>(null); 
 
