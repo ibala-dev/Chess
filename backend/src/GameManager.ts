@@ -65,7 +65,7 @@ export class GameManager {
         } catch {
             return;
         }
-        console.log("message:", message?.type);
+       
 
         switch (message?.type) {
             case "find-match":
@@ -91,17 +91,14 @@ export class GameManager {
 
     private findMatch(socket: WebSocket, minutes: number) {
         const userId = this.playerIds.get(socket);
-        console.log("find-match received", userId, minutes);
         if (!userId) return;
         if (this.findGame(socket) || this.userInGame(userId)) {
-            console.log("find-match refused: already in a game", userId);
             return send(socket, "error", { message: "Already in a game" });
         }
 
         this.matchmaking
             .join(userId, minutes)
             .then(() => {
-                console.log("queued", userId, minutes);
                 if (socket.readyState !== WebSocket.OPEN) {
                     this.matchmaking.leave(userId);
                     return;
@@ -121,15 +118,12 @@ export class GameManager {
         send(socket, "queue-cancelled");
     }
 
-    /** Called by MatchmakingService when two players are paired. */
     private onMatch(match: MatchFound) {
-        console.log("match found", match);
         const white = this.userSockets.get(match.whitePlayerId);
         const black = this.userSockets.get(match.blackPlayerId);
 
         const whiteOk = this.canPlay(white);
-        const blackOk = this.canPlay(black);
-        console.log("canPlay", { whiteOk, blackOk });
+        const blackOk = this.canPlay(black);;
 
         if (!whiteOk || !blackOk) {
             if (whiteOk) this.requeue(match.whitePlayerId, match.minutes);

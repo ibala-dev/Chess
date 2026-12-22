@@ -66,3 +66,13 @@ export type Game = Prisma.GameModel
  * 
  */
 export type Move = Prisma.MoveModel
+/**
+ * Model UserProfile
+ * 
+ */
+export type UserProfile = Prisma.UserProfileModel
+/**
+ * Model Friendship
+ * 
+ */
+export type Friendship = Prisma.FriendshipModel

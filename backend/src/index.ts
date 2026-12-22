@@ -127,10 +127,10 @@ const gameManager = new GameManager();
 
 wss.on("connection", (ws, req) => {
     const user = (req as AuthedRequest).user!;
-    console.log("player connected:", user.id);
     upsertUser(user.id, user.name).catch((err) => console.error("upsertUser failed", err));
     gameManager.addUser(ws, user.id, user.name);
     ws.on("close", () => gameManager.removeUser(ws));
 });
 
-server.listen(8080, "0.0.0.0", () => console.log("server on 8080"));
+const PORT = Number(process.env.PORT) || 8080;
+server.listen(PORT, "0.0.0.0", () => console.log(`server on ${PORT}`));
