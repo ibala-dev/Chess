@@ -51,7 +51,6 @@
           alert("Room link copied!");
         }
       } catch (error) {
-        console.log(error);
       }
     };
 

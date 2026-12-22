@@ -16,7 +16,6 @@ export const useSocket = () => {
             ws = new WebSocket(`${WS_URL}?token=${encodeURIComponent(token)}`);
             ws.onopen = () => {
                 setsocket(ws);
-                console.log("connected");
             };
             ws.onclose = () => setsocket(null);
         });
