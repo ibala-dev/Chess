@@ -49,14 +49,13 @@ const server = http.createServer(async (req, res) => {
     const profileMatch = url.pathname.match(/^\/api\/profile\/([^/]+)$/);
 
     try {
-        if (req.method === "GET" && profileMatch) {
-            const user = await authUser(req);
-            if (!user) return json(res, 401, { error: "Unauthorized" });
-
-            const profile = await getProfile(decodeURIComponent(profileMatch[1]));
-            if (!profile.name && profile.userId === user.id) profile.name = user.name;
-            return json(res, 200, profile);
-        }
+       if (req.method === "GET" && url.pathname === "/health") {
+    return json(res, 200, {
+        status: "healthy",
+        service: "Chess Backend",
+        timestamp: new Date().toISOString()
+    });
+}
 
         if (req.method === "GET" && url.pathname === "/api/users/search") {
             const user = await authUser(req);
