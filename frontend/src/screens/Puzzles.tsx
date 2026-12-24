@@ -57,7 +57,7 @@ export function Puzzles() {
   const [index, setIndex] = useState(0);
 
   return (
-    <div className="mx-auto flex max-w-lg flex-col gap-3 px-3 py-6">
+    <div className="mx-auto flex w-full max-w-3xl flex-col gap-3 px-2 py-4">
       <Puzzle key={index} puzzle={puzzles[index]} />
       <Button onClick={() => setIndex((index + 1) % puzzles.length)}>Next puzzle</Button>
     </div>
