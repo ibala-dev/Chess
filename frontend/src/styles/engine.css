@@ -1,0 +1,122 @@
+/* Styles for the engine features: bot extras and the analysis page.
+   Imported by Bot.tsx and Analyze.tsx. Uses the same colours as the rest of the app. */
+
+/* ---------- bot page extras ---------- */
+.bot-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.bot-btn-quiet { background: #285858; color: #f2fff8; }
+.bot-btn-quiet:hover:not(:disabled) { background: #2e6b6b; }
+.bot-error {
+  padding: 0.6rem 0.75rem;
+  border: 1px solid #dc2626;
+  border-radius: 0.5rem;
+  background: rgba(220, 38, 38, 0.12);
+  color: #fecaca;
+  font-size: 0.9rem;
+}
+.bot-hint { font-weight: 700; color: #ffd23f; }
+.engine-credit { font-size: 0.75rem; line-height: 1.4; color: #9db8b8; }
+.engine-credit a { color: #0adfed; text-decoration: underline; }
+
+/* ---------- analysis page ---------- */
+.an-layout {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.75rem;
+  color: #f2fff8;
+}
+.an-card {
+  display: flex;
+  width: 100%;
+  flex-direction: column;
+  gap: 0.6rem;
+  padding: 1rem;
+  border: 1px solid #285858;
+  border-radius: 0.75rem;
+  background: #1f1f1f;
+}
+.an-input { max-width: 40rem; }
+.an-title { font-size: 1.6rem; }
+.an-muted { color: #9db8b8; line-height: 1.45; }
+.an-textarea {
+  width: 100%;
+  padding: 0.65rem 0.75rem;
+  border: 1px solid #285858;
+  border-radius: 0.5rem;
+  background: #243838;
+  color: #f2fff8;
+  font-family: var(--font-mono);
+  font-size: 0.9rem;
+}
+.an-textarea:focus { outline: 2px solid #0adfed; outline-offset: 1px; }
+.an-progress { width: 100%; height: 0.6rem; accent-color: #01c353; }
+
+.an-main { display: flex; width: 100%; max-width: calc(100dvh - 5rem); gap: 0.5rem; }
+.an-bar {
+  position: relative;
+  flex-shrink: 0;
+  width: 1.1rem;
+  align-self: stretch;
+  overflow: hidden;
+  border: 1px solid #285858;
+  border-radius: 0.25rem;
+  background: #181818;
+  margin-bottom: 3rem; /* leaves the height of the controls below the board */
+}
+.an-bar-fill { position: absolute; right: 0; bottom: 0; left: 0; background: #f2fff8; transition: height 0.25s; }
+.an-bar-fill.top { top: 0; bottom: auto; }
+.an-board { min-width: 0; flex: 1; }
+.an-controls { display: flex; gap: 0.4rem; margin-top: 0.5rem; }
+.an-icon {
+  flex: 1;
+  height: 2.5rem;
+  border: 0;
+  border-radius: 0.5rem;
+  background: #285858;
+  color: #f2fff8;
+  cursor: pointer;
+}
+.an-icon:hover:not(:disabled) { background: #2e6b6b; }
+.an-icon:disabled { opacity: 0.4; cursor: not-allowed; }
+.an-text { flex: 2; font-weight: 600; }
+
+.an-side { display: flex; width: 100%; max-width: 28rem; flex-direction: column; gap: 0.75rem; }
+.an-eval { font-size: 1.8rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+.an-verdict { font-weight: 700; }
+.an-line { color: #ffd23f; line-height: 1.45; }
+
+.an-moves { display: flex; max-height: 16rem; flex-direction: column; overflow-y: auto; }
+.an-row { display: grid; grid-template-columns: 2.5rem 1fr 1fr; align-items: center; }
+.an-num { color: #9db8b8; font-size: 0.85rem; }
+.an-move {
+  padding: 0.3rem 0.5rem;
+  border: 0;
+  border-radius: 0.25rem;
+  background: transparent;
+  color: #f2fff8;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+.an-move:hover { background: rgba(255, 255, 255, 0.08); }
+.an-move.current { background: #285858; }
+
+.q-best { color: #01c353; }
+.q-good { color: #f2fff8; }
+.q-inaccuracy { color: #f5c542; }
+.q-mistake { color: #f08a24; }
+.q-blunder { color: #ff5c5c; }
+.an-move.q-good { color: #f2fff8; }
+
+.an-summary { width: 100%; border-collapse: collapse; }
+.an-summary th, .an-summary td { padding: 0.3rem 0; text-align: right; }
+.an-summary th:first-child, .an-summary td:first-child { text-align: left; color: #9db8b8; }
+.an-summary tbody tr { border-top: 1px solid rgba(255, 255, 255, 0.08); }
+
+@media (min-width: 1024px) {
+  .an-layout { flex-direction: row; align-items: flex-start; justify-content: center; gap: 1.5rem; }
+  .an-main { width: min(100%, calc(100dvh - 5rem)); flex: 0 0 auto; }
+  .an-side { flex: 0 0 26rem; }
+  .an-input { align-self: flex-start; }
+}
