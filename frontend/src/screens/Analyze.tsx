@@ -77,7 +77,6 @@ export function Analyze() {
     [engine, depth]
   );
 
-  // a game sent here from the bot page starts analysing as soon as the engine is ready
   useEffect(() => {
     if (initialPgn && engineStatus === "ready" && !autoStarted.current) {
       autoStarted.current = true;
@@ -93,7 +92,6 @@ export function Analyze() {
     setPhase("input");
   };
 
-  // keyboard: left/right step through the game, Home/End jump to the ends
   useEffect(() => {
     if (!analysis) return;
     const last = analysis.evals.length - 1;
