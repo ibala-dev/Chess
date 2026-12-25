@@ -31,7 +31,7 @@ export interface SideSummary {
 }
 
 export interface GameAnalysis {
-  evals: PositionEval[];
+  evals: PositionEval[]; 
   reviews: MoveReview[]; 
   summary: { w: SideSummary; b: SideSummary };
 }
@@ -46,6 +46,7 @@ export interface AnalysisOptions {
 const MATE_CP = 10000;
 const VARIATION_PLIES = 6;
 
+// Expected result for the player, from -1 (lost) to +1 (won). Same curve Lichess publishes.
 const winningChances = (cp: number) => 2 / (1 + Math.exp(-0.00368208 * cp)) - 1;
 
 export function classify(cpBefore: number, cpAfter: number, color: "w" | "b", playedBest: boolean): { quality: MoveQuality; cpLoss: number } {
@@ -76,7 +77,6 @@ function variation(fen: string, pv: string[], plies: number): string[] {
 
 function terminalEval(chess: Chess): PositionEval | null {
   if (chess.isCheckmate()) {
-    // the side to move has been mated
     return { fen: chess.fen(), score: { cp: chess.turn() === "w" ? -MATE_CP : MATE_CP }, bestMove: null, bestSan: null, line: [] };
   }
   if (chess.isGameOver()) {
@@ -86,6 +86,7 @@ function terminalEval(chess: Chess): PositionEval | null {
 }
 
 const emptySide = (): SideSummary => ({ best: 0, good: 0, inaccuracy: 0, mistake: 0, blunder: 0, avgCpLoss: 0 });
+
 
 export function parseGame(pgn: string) {
   const loaded = new Chess();

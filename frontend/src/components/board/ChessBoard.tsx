@@ -2,8 +2,15 @@
   import { useState } from "react";
   import { PIECES } from "./pieces";
   import { PromotionPicker } from "./PromotionPicker";
-
-  export const ChessBoard = ({ board, onMove: sendMove, myColor, fen, lastMove, hint = null, readOnly = false }: {
+export const ChessBoard = ({
+  board,
+  onMove: sendMove,
+  myColor,
+  fen,
+  lastMove,
+  hint = null,
+  readOnly = false
+}: {
     board: ({ square: Square; type: PieceSymbol; color: Color } | null)[][];
     onMove: (move: { from: Square; to: Square; promotion?: PieceSymbol }) => void;
     myColor: string;

@@ -3,13 +3,12 @@ import { NavLink, useNavigate } from "react-router-dom";
 import {
   Gamepad2, Puzzle, BotIcon, GraduationCap, User,
   Users, Mail, Bell, Settings, SlidersHorizontal, PanelLeft,
-  Contrast, ArrowLeftToLine, HelpCircle, LogOut,
+  Contrast, ArrowLeftToLine, HelpCircle, LogOut,Activity
 } from "lucide-react";
 import chesslogo from "../public/chesslogo.png";
 import { PlayerProfile } from "./PlayerProfile";
 import { SidePanel, type PanelKind } from "./SidePanel";
 import { authClient } from "../lib/neon";
-
 export function Sidebar({ onPlay, playMenu }: { children?: ReactNode; onPlay?: () => void; playMenu?: ReactNode }) {
   const { data: session } = authClient.useSession();
   const userId = session?.user?.id;
@@ -41,6 +40,7 @@ export function Sidebar({ onPlay, playMenu }: { children?: ReactNode; onPlay?: (
     { to: "/puzzles", label: "Puzzles", icon: Puzzle },
     { to: "/bot", label: "Play Bot", icon: BotIcon },
     { to: "/learn", label: "Learn", icon: GraduationCap },
+    { to: "/analyze", label: "Analysis", icon: Activity },
     ...(userId ? [{ to: `/profile/${userId}`, label: "Profile", icon: User }] : []),
   ];
 
