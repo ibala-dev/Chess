@@ -1,218 +1,168 @@
-  import { ChessBoard } from "../components/board/ChessBoard";
-  import { Button } from "../components/Button";
-  import { MoveHistory } from "../components/game/MoveHistory";
-  import { RecentGames } from "../components/game/RecentGames";
-  import { ResultModal } from "../components/game/ResultModal";
-  import { Sidebar } from "../components/Sidebar";
-  import { useChessGame } from "../hooks/useChessGame";
-  import { useSocket } from "../hooks/useSocket";
-  import { authClient } from "../lib/neon";
-  import { useEffect, useState } from "react";
-  import { Link } from "react-router-dom";
-  import { Zap, Bot, Users, History } from "lucide-react";
+import { ChessBoard } from "../components/board/ChessBoard";
+import { Button } from "../components/Button";
+import { MoveControls } from "../components/game/MoveControls";
+import { MoveHistory } from "../components/game/MoveHistory";
+import { PlayerStrip } from "../components/game/PlayerStrip";
+import { Sidebar } from "../components/Sidebar";
+import { useChessGame } from "../hooks/useChessGame";
+import { useGameView } from "../hooks/useGameView";
+import { useSocket } from "../hooks/useSocket";
+import { useState } from "react";
+import "../styles/gameview.css";
+const format = (ms: number) => {
+  const s = Math.ceil(ms / 1000);
+  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+};
 
-  const format = (ms: number) => {
-    const s = Math.ceil(ms / 1000);
-    return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+export function Game() {
+  const [minutes, setMinutes] = useState(10);
+  const [showTimes, setShowTimes] = useState(false);
+  const handleShare = async () => {
+    const roomLink = `${window.location.origin}${window.location.pathname}?room=${game.roomId}`;
+
+    try {
+      if (navigator.share) {
+        await navigator.share({
+          title: "Join my Chess Game",
+          text: "Let's play chess together!",
+          url: roomLink,
+        });
+      } else {
+        await navigator.clipboard.writeText(roomLink);
+        alert("Room link copied!");
+      }
+    } catch (error) {
+      console.log(error);
+    }
   };
 
-  export function Game() {
-    const params = new URLSearchParams(window.location.search);
-    const [minutes, setMinutes] = useState(() => {
-      const m = Number(params.get("minutes"));
-      return [10, 15, 30].includes(m) ? m : 10;
-    });
-    const [mode, setMode] = useState<"online" | "friend" | null>(() => {
-      const m = params.get("mode");
-      return m === "online" || m === "friend" ? m : null;
-    });
-    const [dismissed, setDismissed] = useState(false);
-    const { data: session } = authClient.useSession();
+  const socket = useSocket();
+  const game = useChessGame(socket);
+  // which move is on screen: display only, the real game below is never touched by it
+  const view = useGameView(game.history);
+  const playing = game.color && !game.winner;
 
-    const socket = useSocket();
-    const game = useChessGame(socket);
-    const playing = game.color && !game.winner;
+  if (!socket) return <div className="p-8 text-center text-white">Connecting...</div>;
 
-    useEffect(() => {
-      if (!game.winner) setDismissed(false);
-    }, [game.winner]);
+  const isBlack = game.color.charAt(0) === "b";
+  const myTurn = game.turn === game.color.charAt(0);
+  const turnName = myTurn ? game.myName : game.opponentName;
 
-    const handleShare = async () => {
-      const roomLink = `${window.location.origin}${window.location.pathname}?room=${game.roomId}`;
-      try {
-        if (navigator.share) {
-          await navigator.share({
-            title: "Join my Chess Game",
-            text: "Let's play chess together!",
-            url: roomLink,
-          });
-        } else {
-          await navigator.clipboard.writeText(roomLink);
-          alert("Room link copied!");
-        }
-      } catch (error) {
-      }
-    };
+  // captured pieces and material always describe the position that is on screen
+  const stats = view.position;
+  const opponentIsWhite = isBlack;
+  const whiteLead = Math.max(0, stats.advantage);
+  const blackLead = Math.max(0, -stats.advantage);
 
-    if (!socket) return <div className="p-8 text-center text-white">Connecting...</div>;
+  const winnerName = game.winner === game.color ? game.myName : game.opponentName;
+  const reasonText: Record<string, string> = {
+    checkmate: "by checkmate",
+    timeout: "on time",
+    resignation: "by resignation",
+    abandoned: "because the other player left",
+  };
 
-    const isBlack = game.color.charAt(0) === "b";
-    const myTurn = game.turn === game.color.charAt(0);
-    const turnName = myTurn ? game.myName : game.opponentName;
-    const userId = session?.user?.id;
-    const myDisplayName = session?.user?.name || "You";
-
-    const timeChips = (
-      <div className="time-chips">
-        {[10, 15, 30].map((m) => (
-          <button
-            key={m}
-            className={`time-chip${minutes === m ? " on" : ""}`}
-            onClick={() => setMinutes(m)}
-          >
-            {m} min
-          </button>
-        ))}
-      </div>
-    );
-
-    return (
-      <div className="app-shell">
-        <Sidebar />
-
-        <main className="app-main game-main">
-          <div className="game-board">
-            {game.color ? (
-              <div className={`player-row${playing && !myTurn ? " active" : ""}`}>
-                <span className="player-name">{game.opponentName}</span>
-                <span className="player-clock">{format(isBlack ? game.whiteTime : game.blackTime)}</span>
-              </div>
-            ) : (
-              <div className="player-row">
-                <span className="player-name">Opponent</span>
-              </div>
-            )}
-
-            <div className="board-wrap">
-              <ChessBoard
-                board={game.board}
-                fen={game.fen}
-                lastMove={game.lastMove}
-                myColor={game.color.charAt(0)}
-                onMove={(move) => socket.send(JSON.stringify({ type: "move", payload: move }))}
-              />
-              {game.winner && !dismissed && (
-                <ResultModal
-                  winner={game.winner}
-                  reason={game.reason}
-                  rating={game.rating}
-                  minutes={minutes}
-                  profileLink={userId ? `/profile/${userId}` : undefined}
-                  onNewGame={() => game.newGame()}
-                  onClose={() => setDismissed(true)}
-                />
-              )}
+  return (
+    <div className="app-shell">
+      <Sidebar
+        onPlay={() => setShowTimes((open) => !open)}
+        playMenu={
+          !game.color && (showTimes || game.isWaiting) ? (
+            <div className="play-menu">
+              <select
+                value={minutes}
+                onChange={(e) => setMinutes(Number(e.target.value))}
+                className="play-select"
+              >
+                <option value={10}>10 minutes</option>
+                <option value={15}>15 minutes</option>
+                <option value={30}>30 minutes</option>
+              </select>
+              <Button onClick={() => game.play(minutes)}>
+                {game.isWaiting ? "Waiting for opponent..." : "Start"}
+              </Button>
+              <Button onClick={() => socket.send(JSON.stringify({ type: "create-room", payload: { minutes } }))}>
+                Play a friend
+              </Button>
+              {game.roomId && <Button onClick={handleShare}>Share Game</Button>}
             </div>
+          ) : null
+        }
+      />
 
-            {game.color ? (
-              <div className={`player-row${playing && myTurn ? " active" : ""}`}>
-                <span className="player-name">{game.myName}</span>
-                <span className="player-clock">{format(isBlack ? game.blackTime : game.whiteTime)}</span>
-              </div>
-            ) : (
-              <div className="player-row">
-                <span className="player-name">{myDisplayName}</span>
-              </div>
-            )}
+      <main onClick={() => setShowTimes(false)} className="app-main game-main">
+        <div className="game-board">
+          {game.color && (
+            <PlayerStrip
+              name={game.opponentName}
+              advantage={opponentIsWhite ? whiteLead : blackLead}
+              captured={opponentIsWhite ? stats.capturedByWhite : stats.capturedByBlack}
+              capturedColor={opponentIsWhite ? "b" : "w"}
+              clock={format(isBlack ? game.whiteTime : game.blackTime)}
+              active={!!playing && !myTurn}
+            />
+          )}
 
-            {userId && <RecentGames userId={userId} refreshKey={game.rating} />}
-          </div>
+          <ChessBoard
+            key={view.isLive ? "live" : "history"} // a fresh board each time, so no stale selection carries over
+            board={view.isLive ? game.board : stats.board}
+            fen={view.isLive ? game.fen : stats.fen}
+            lastMove={view.isLive ? game.lastMove : stats.lastMove}
+            myColor={game.color.charAt(0)}
+            readOnly={!view.isLive}
+            onMove={(move) => {
+              if (!view.isLive) return; // an earlier position can never be played from
+              socket.send(JSON.stringify({ type: "move", payload: move }));
+            }}
+          />
 
-          {!game.color && (
-            <aside className="game-panel play-panel">
-              <h2 className="play-title">Play Chess</h2>
-
-              <button
-                className={`play-card${mode === "online" ? " open" : ""}`}
-                onClick={() => setMode(mode === "online" ? null : "online")}
-              >
-                <Zap size={34} className="play-card-icon" />
-                <span>
-                  <strong>Play Online</strong>
-                  <small>Play vs a person of similar skill</small>
-                </span>
-              </button>
-              {mode === "online" && (
-                <div className="play-options">
-                  {timeChips}
-                  {game.isWaiting ? (
-                    <>
-                      <p className="play-hint">Searching for an opponent...</p>
-                      <Button variant="danger" onClick={game.cancel}>Cancel</Button>
-                    </>
-                  ) : (
-                    <Button onClick={() => game.play(minutes)}>Start</Button>
-                  )}
-                </div>
-              )}
-
-              <Link to="/bot" className="play-card">
-                <Bot size={34} className="play-card-icon" />
-                <span>
-                  <strong>Play Bots</strong>
-                  <small>Challenge a bot from Easy to Hard</small>
-                </span>
-              </Link>
-
-              <button
-                className={`play-card${mode === "friend" ? " open" : ""}`}
-                onClick={() => setMode(mode === "friend" ? null : "friend")}
-              >
-                <Users size={34} className="play-card-icon" />
-                <span>
-                  <strong>Play a Friend</strong>
-                  <small>Invite a friend to a game of chess</small>
-                </span>
-              </button>
-              {mode === "friend" && (
-                <div className="play-options">
-                  {timeChips}
-                  {game.roomId ? (
-                    <>
-                      <p className="play-hint">Link ready. Waiting for your friend...</p>
-                      <Button onClick={handleShare}>Share Game</Button>
-                    </>
-                  ) : (
-                    <Button
-                      onClick={() =>
-                        socket.send(JSON.stringify({ type: "create-room", payload: { minutes } }))
-                      }
-                    >
-                      Create invite link
-                    </Button>
-                  )}
-                </div>
-              )}
-
-              {userId && (
-                <Link to={`/profile/${userId}`} className="play-link">
-                  <History size={16} /> Game History
-                </Link>
-              )}
-            </aside>
+          {game.color && (
+            <PlayerStrip
+              name={game.myName}
+              advantage={opponentIsWhite ? blackLead : whiteLead}
+              captured={opponentIsWhite ? stats.capturedByBlack : stats.capturedByWhite}
+              capturedColor={opponentIsWhite ? "w" : "b"}
+              clock={format(isBlack ? game.blackTime : game.whiteTime)}
+              active={!!playing && myTurn}
+            />
           )}
 
           {game.color && (
-            <aside className="game-panel">
-              {game.winner && dismissed && <Button onClick={game.newGame}>New game</Button>}
-              {playing && (
-                <p className={`turn-text${myTurn ? " mine" : ""}`}>{turnName}'s turn</p>
-              )}
-              <MoveHistory history={game.history} />
-              {playing && <Button variant="danger" onClick={game.resign}>Resign</Button>}
-            </aside>
+            <MoveControls
+              ply={view.ply}
+              total={view.total}
+              isLive={view.isLive}
+              san={stats.lastMove?.san ?? null}
+              newMoves={view.newMoves}
+              onFirst={view.first}
+              onPrevious={view.previous}
+              onNext={view.next}
+              onLatest={view.latest}
+            />
           )}
-        </main>
-      </div>
-    );
-  }
+        </div>
+
+        {game.color && (
+          <aside className="game-panel">
+            {game.winner && (
+              <div className="result">
+                <p className="result-title">
+                  {game.winner === "draw" ? "Draw" : `${winnerName} wins!`}
+                </p>
+                {game.winner !== "draw" && (
+                  <p className="result-reason">{reasonText[game.reason] ?? ""}</p>
+                )}
+                <Button onClick={game.newGame}>New game</Button>
+              </div>
+            )}
+            {playing && (
+              <p className={`turn-text${myTurn ? " mine" : ""}`}>{turnName}'s turn</p>
+            )}
+            <MoveHistory history={game.history} />
+            {playing && <Button variant="danger" onClick={game.resign}>Resign</Button>}
+          </aside>
+        )}
+      </main>
+    </div>
+  );
+}
