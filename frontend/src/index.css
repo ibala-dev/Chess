@@ -350,10 +350,10 @@ select option { background: #243838; color: #f2fff8; }
 .spark-area { fill: #285858; opacity: 0.45; }
 .spark-line { fill: none; stroke: #0adfed; stroke-width: 2; vector-effect: non-scaling-stroke; }
 .spark-dot { fill: #0adfed; }
-.history { background: #262522; border-radius: 8px; margin-top: 18px; overflow-x: auto; }
+.history { background: #262522; border-radius: 8px; margin-top: 18px; overflow-x: auto; color: #ffffff;}
 .history-title { font-size: 18px; font-weight: 700; padding: 14px 16px; border-bottom: 1px solid #1f1f1f; }
 .history-title span { color: #9a9a9a; font-weight: 400; }
-.history-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.history-table { width: 100%; border-collapse: collapse; font-size: 14px;   color: #ffffff; }
 .history-table th { text-align: left; color: #9a9a9a; font-weight: 600; padding: 10px 16px; }
 .history-table td { padding: 10px 16px; border-top: 1px solid #1f1f1f; }
 .history-table .me { font-weight: 700; }

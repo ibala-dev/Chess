@@ -1,3 +1,4 @@
+
 import { useState, useEffect } from "react";
 import { getAuthToken } from "../lib/neon";
 
@@ -10,14 +11,30 @@ export const useSocket = () => {
         let ws: WebSocket | null = null;
         let cancelled = false;
 
-     
+        if (!WS_URL || !WS_URL.startsWith("wss://")) {
+            console.error("Invalid secure WebSocket URL:", WS_URL);
+            return;
+        }
+
         getAuthToken().then((token) => {
             if (cancelled || !token) return;
-            ws = new WebSocket(`${WS_URL}?token=${encodeURIComponent(token)}`);
+
+            ws = new WebSocket(
+                `${WS_URL}?token=${encodeURIComponent(token)}`
+            );
+
             ws.onopen = () => {
-                setsocket(ws);
+                if (!cancelled) setsocket(ws);
+                else ws?.close();
             };
+
             ws.onclose = () => setsocket(null);
+
+            ws.onerror = (error) => {
+                console.error("WebSocket connection error:", error);
+            };
+        }).catch((error) => {
+            console.error("Failed to get authentication token:", error);
         });
 
         return () => {
