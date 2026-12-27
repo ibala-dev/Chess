@@ -129,7 +129,14 @@ export function Bot() {
     }
   };
 
-  const analyse = () => navigate("/analyze", { state: { pgn: game.pgn() } });
+  // the review shows the player names, so put them in the PGN headers
+  const analyse = () => {
+    const white = playerColor === "w" ? displayName : botName;
+    const black = playerColor === "w" ? botName : displayName;
+    game.setHeader("White", white);
+    game.setHeader("Black", black);
+    navigate("/analyze", { state: { pgn: game.pgn() } });
+  };
 
   let message = "Your move";
   if (engineStatus === "loading") message = "Loading the engine...";
@@ -140,9 +147,10 @@ export function Bot() {
   else if (game.isDraw()) message = "Draw.";
   else if (botTurn) message = "The computer is thinking...";
 
+  // the board always shows the player's own pieces at the bottom, whichever colour they play
   const botName = `Stockfish (${STRENGTHS[strength].label})`;
-  const top = playerColor === "w" ? botName : displayName;
-  const bottom = playerColor === "w" ? displayName : botName;
+  const top = botName;
+  const bottom = displayName;
 
   return (
     <div className="app-shell">
