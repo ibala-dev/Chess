@@ -11,7 +11,6 @@ import { MoveList } from "../components/analysis/MoveList";
 import { analyseGame, type GameAnalysis } from "../lib/analysis";
 import { engineProblem, useEngine } from "../hooks/useEngine";
 import "../styles/engine.css";
-import "../styles/review.css";
 
 const DEPTHS = {
   quick: { label: "Quick (0.2 s per move)", ms: 200 },
