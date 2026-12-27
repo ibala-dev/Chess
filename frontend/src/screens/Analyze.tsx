@@ -1,12 +1,17 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useLocation } from "react-router-dom";
-import { Chess } from "chess.js";
-import { ChessBoard } from "../components/board/ChessBoard";
+import { ChevronFirst, ChevronLast, ChevronLeft, ChevronRight, Eye, EyeOff, FlipVertical2, RefreshCw, Repeat2 } from "lucide-react";
 import { Sidebar } from "../components/Sidebar";
-import { analyseGame, type GameAnalysis, type MoveQuality } from "../lib/analysis";
-import { formatScore, scoreToCp } from "../lib/engine";
+import { AnalysisBoard } from "../components/analysis/AnalysisBoard";
+import { EvaluationBar } from "../components/analysis/EvaluationBar";
+import { EvaluationGraph } from "../components/analysis/EvaluationGraph";
+import { GameReviewSummary } from "../components/analysis/GameReviewSummary";
+import { MoveExplanation } from "../components/analysis/MoveExplanation";
+import { MoveList } from "../components/analysis/MoveList";
+import { analyseGame, type GameAnalysis } from "../lib/analysis";
 import { engineProblem, useEngine } from "../hooks/useEngine";
 import "../styles/engine.css";
+import "../styles/review.css";
 
 const DEPTHS = {
   quick: { label: "Quick (0.2 s per move)", ms: 200 },
@@ -15,23 +20,13 @@ const DEPTHS = {
 } as const;
 type Depth = keyof typeof DEPTHS;
 
-const QUALITY_LABEL: Record<MoveQuality, string> = {
-  best: "Best move",
-  good: "Good move",
-  inaccuracy: "Inaccuracy",
-  mistake: "Mistake",
-  blunder: "Blunder",
-};
-const QUALITY_MARK: Record<MoveQuality, string> = { best: "", good: "", inaccuracy: "?!", mistake: "?", blunder: "??" };
-
-const winPercent = (cp: number) => 50 + 50 * (2 / (1 + Math.exp(-0.00368208 * cp)) - 1);
-
 export function Analyze() {
   const location = useLocation();
   const initialPgn = (location.state as { pgn?: string } | null)?.pgn ?? "";
   const { engine, status: engineStatus, error: engineError } = useEngine();
 
   const [pgnText, setPgnText] = useState(initialPgn);
+  const [analysedPgn, setAnalysedPgn] = useState(""); // the game on screen, for "Re-analyse"
   const [depth, setDepth] = useState<Depth>("standard");
   const [phase, setPhase] = useState<"input" | "running" | "done">("input");
   const [progress, setProgress] = useState({ done: 0, total: 1 });
@@ -66,6 +61,7 @@ export function Analyze() {
           onProgress: (done, total) => setProgress({ done, total }),
         });
         if (controller.signal.aborted) return;
+        setAnalysedPgn(pgn);
         setAnalysis(result);
         setPhase("done");
       } catch (e) {
@@ -93,13 +89,14 @@ export function Analyze() {
     setPhase("input");
   };
 
+  const last = analysis ? analysis.evals.length - 1 : 0;
+
   // keyboard: left/right step through the game, Home/End jump to the ends
   useEffect(() => {
     if (!analysis) return;
-    const last = analysis.evals.length - 1;
     const onKey = (e: KeyboardEvent) => {
       const tag = (e.target as HTMLElement).tagName;
-      if (tag === "TEXTAREA" || tag === "SELECT") return;
+      if (tag === "TEXTAREA" || tag === "SELECT" || tag === "INPUT") return;
       if (e.key === "ArrowLeft") setPly((p) => Math.max(0, p - 1));
       else if (e.key === "ArrowRight") setPly((p) => Math.min(last, p + 1));
       else if (e.key === "Home") setPly(0);
@@ -109,20 +106,18 @@ export function Analyze() {
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [analysis]);
+  }, [analysis, last]);
 
   const current = analysis?.evals[ply];
   const review = analysis && ply > 0 ? analysis.reviews[ply - 1] : null;
-  const previous = analysis && ply > 0 ? analysis.evals[ply - 1] : null;
-  const lastMove = review ? { from: review.uci.slice(0, 2), to: review.uci.slice(2, 4) } : null;
-  const bestMove = showBest && current?.bestMove ? { from: current.bestMove.slice(0, 2), to: current.bestMove.slice(2, 4) } : null;
-  const position = current ? new Chess(current.fen) : null;
-  const whitePercent = current ? winPercent(scoreToCp(current.score)) : 50;
+  const names = analysis?.players ?? { white: "White", black: "Black" };
+  const top = flipped ? names.white : names.black;
+  const bottom = flipped ? names.black : names.white;
 
   return (
     <div className="app-shell">
       <Sidebar />
-      <main className="an-layout app-main">
+      <main className="rv-page app-main">
         {phase !== "done" && (
           <section className="an-card an-input">
             <h1 className="an-title">Game analysis</h1>
@@ -166,108 +161,69 @@ export function Analyze() {
           </section>
         )}
 
-        {phase === "done" && analysis && current && position && (
-          <>
-            <div className="an-main">
-              <div className="an-bar" aria-label={`Evaluation ${formatScore(current.score)}`}>
-                <div className={`an-bar-fill${flipped ? " top" : ""}`} style={{ height: `${whitePercent}%` }} />
+        {phase === "done" && analysis && current && (
+          <div className="rv">
+            <header className="rv-top">
+              <div>
+                <h1 className="rv-title">Game review</h1>
+                <p className="rv-muted">
+                  {names.white} vs {names.black} · {Math.ceil(analysis.reviews.length / 2)} moves{analysis.result ? ` · ${analysis.result}` : ""}
+                </p>
               </div>
-              <div className="an-board">
-                <ChessBoard
-                  board={position.board()}
-                  fen={current.fen}
-                  lastMove={lastMove}
-                  hint={bestMove}
-                  myColor={flipped ? "b" : "w"}
-                  onMove={() => {}}
-                  readOnly
-                />
-                <div className="an-controls">
-                  <button className="an-icon" onClick={() => setPly(0)} disabled={ply === 0} aria-label="First position">⏮</button>
-                  <button className="an-icon" onClick={() => setPly((p) => Math.max(0, p - 1))} disabled={ply === 0} aria-label="Previous move">◀</button>
-                  <button className="an-icon" onClick={() => setPly((p) => Math.min(analysis.evals.length - 1, p + 1))} disabled={ply === analysis.evals.length - 1} aria-label="Next move">▶</button>
-                  <button className="an-icon" onClick={() => setPly(analysis.evals.length - 1)} disabled={ply === analysis.evals.length - 1} aria-label="Last position">⏭</button>
-                  <button className="an-icon an-text" onClick={() => setFlipped((f) => !f)}>Flip board</button>
+              <div className="rv-tools">
+                <button className="rv-tool" aria-pressed={showBest} onClick={() => setShowBest((s) => !s)}>
+                  {showBest ? <EyeOff size={16} /> : <Eye size={16} />} {showBest ? "Hide best move" : "Show best move"}
+                </button>
+                <button className="rv-tool" aria-pressed={flipped} onClick={() => setFlipped((f) => !f)}>
+                  <FlipVertical2 size={16} /> Flip board
+                </button>
+                <label className="rv-depth">
+                  <span className="rv-sr">Depth of analysis</span>
+                  <select value={depth} onChange={(e) => setDepth(e.target.value as Depth)} aria-label="Depth of analysis">
+                    {Object.entries(DEPTHS).map(([key, { label }]) => (
+                      <option key={key} value={key}>{label}</option>
+                    ))}
+                  </select>
+                </label>
+                <button className="rv-tool" onClick={() => void run(analysedPgn)}><RefreshCw size={16} /> Re-analyse</button>
+                <button className="rv-tool" onClick={() => setPhase("input")}><Repeat2 size={16} /> Analyse another game</button>
+              </div>
+            </header>
+
+            <div className="rv-grid">
+              <div className="rv-left">
+                <div className="rv-boardrow">
+                  <EvaluationBar score={current.score} flipped={flipped} />
+                  <div className="rv-boardcol">
+                    <p className="rv-player"><span className={`rv-chip ${flipped ? "w" : "b"}`} />{top}</p>
+                    <AnalysisBoard fen={current.fen} review={review} bestMove={showBest ? current.bestMove : null} flipped={flipped} />
+                    <p className="rv-player"><span className={`rv-chip ${flipped ? "b" : "w"}`} />{bottom}</p>
+                  </div>
                 </div>
+
+                <div className="rv-nav">
+                  <button className="rv-navbtn" onClick={() => setPly(0)} disabled={ply === 0} aria-label="First position"><ChevronFirst size={20} /></button>
+                  <button className="rv-navbtn" onClick={() => setPly((p) => Math.max(0, p - 1))} disabled={ply === 0} aria-label="Previous move"><ChevronLeft size={20} /></button>
+                  <button className="rv-navbtn" onClick={() => setPly((p) => Math.min(last, p + 1))} disabled={ply === last} aria-label="Next move"><ChevronRight size={20} /></button>
+                  <button className="rv-navbtn" onClick={() => setPly(last)} disabled={ply === last} aria-label="Last position"><ChevronLast size={20} /></button>
+                </div>
+
+                <EvaluationGraph evals={analysis.evals} reviews={analysis.reviews} ply={ply} onSelect={setPly} />
               </div>
+
+              <aside className="rv-right">
+                <GameReviewSummary analysis={analysis} />
+                <MoveExplanation analysis={analysis} ply={ply} showBest={showBest} />
+                <section className="rv-card rv-listcard">
+                  <h2 className="rv-h">Moves</h2>
+                  <MoveList reviews={analysis.reviews} ply={ply} onSelect={setPly} />
+                </section>
+                <p className="engine-credit">
+                  Analysis by <a href="https://stockfishchess.org" target="_blank" rel="noreferrer">Stockfish</a>, running in your browser under the GPL-3.0 licence (<a href="/stockfish/COPYING.txt" target="_blank" rel="noreferrer">licence text</a>).
+                </p>
+              </aside>
             </div>
-
-            <aside className="an-side">
-              <section className="an-card">
-                <p className="an-eval">{formatScore(current.score)}</p>
-                {review ? (
-                  <>
-                    <p className={`an-verdict q-${review.quality}`}>
-                      {Math.ceil(ply / 2)}{review.color === "w" ? "." : "..."} {review.san} · {QUALITY_LABEL[review.quality]}
-                    </p>
-                    {review.quality !== "best" && review.bestSan && review.bestSan !== review.san && (
-                      <p className="an-muted">
-                        Better was <strong>{review.bestSan}</strong>
-                        {previous && previous.line.length > 1 && <> — {previous.line.join(" ")}</>}
-                      </p>
-                    )}
-                    {review.cpLoss > 0 && <p className="an-muted">Lost {review.cpLoss} centipawns compared with the best move.</p>}
-                  </>
-                ) : (
-                  <p className="an-muted">Starting position. Use the arrows or the move list.</p>
-                )}
-
-                {current.bestMove && (
-                  <>
-                    <button className="bot-btn bot-btn-quiet" onClick={() => setShowBest((s) => !s)}>
-                      {showBest ? "Hide best move" : "Show best move"}
-                    </button>
-                    {showBest && current.line.length > 0 && (
-                      <p className="an-line">Suggested line: {current.line.join(" ")}</p>
-                    )}
-                  </>
-                )}
-              </section>
-
-              <section className="an-card">
-                <div className="an-moves">
-                  {Array.from({ length: Math.ceil(analysis.reviews.length / 2) }, (_, row) => {
-                    const white = analysis.reviews[row * 2];
-                    const black = analysis.reviews[row * 2 + 1];
-                    return (
-                      <div className="an-row" key={row}>
-                        <span className="an-num">{row + 1}.</span>
-                        {[white, black].map((r, i) =>
-                          r ? (
-                            <button key={i} className={`an-move q-${r.quality}${ply === r.ply ? " current" : ""}`} onClick={() => setPly(r.ply)}>
-                              {r.san}{QUALITY_MARK[r.quality]}
-                            </button>
-                          ) : (
-                            <span key={i} />
-                          )
-                        )}
-                      </div>
-                    );
-                  })}
-                </div>
-              </section>
-
-              <section className="an-card">
-                <table className="an-summary">
-                  <thead>
-                    <tr><th></th><th>White</th><th>Black</th></tr>
-                  </thead>
-                  <tbody>
-                    <tr><td>Best moves</td><td>{analysis.summary.w.best}</td><td>{analysis.summary.b.best}</td></tr>
-                    <tr><td>Inaccuracies</td><td>{analysis.summary.w.inaccuracy}</td><td>{analysis.summary.b.inaccuracy}</td></tr>
-                    <tr><td>Mistakes</td><td>{analysis.summary.w.mistake}</td><td>{analysis.summary.b.mistake}</td></tr>
-                    <tr><td>Blunders</td><td>{analysis.summary.w.blunder}</td><td>{analysis.summary.b.blunder}</td></tr>
-                    <tr><td>Average loss (cp)</td><td>{analysis.summary.w.avgCpLoss}</td><td>{analysis.summary.b.avgCpLoss}</td></tr>
-                  </tbody>
-                </table>
-                <button className="bot-btn bot-btn-quiet" onClick={() => setPhase("input")}>Analyse another game</button>
-              </section>
-
-              <p className="engine-credit">
-                Analysis by <a href="https://stockfishchess.org" target="_blank" rel="noreferrer">Stockfish</a>, running in your browser under the GPL-3.0 licence (<a href="/stockfish/COPYING.txt" target="_blank" rel="noreferrer">licence text</a>).
-              </p>
-            </aside>
-          </>
+          </div>
         )}
       </main>
     </div>
